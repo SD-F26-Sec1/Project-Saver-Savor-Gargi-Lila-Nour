@@ -62,7 +62,7 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
 4. Test the product search:
     http://localhost:3000/api/products/search?query=milk
 
-## Navigating Website
+## Navigating Website (Run Instructions -> How users can use the product)
 
 **Note: this is still under progress and following designs based on Figma
 
