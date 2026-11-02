@@ -179,10 +179,55 @@ app.get('/api/products/search', (req, res) => {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
+
+    // Process and encode results based on your team's plan
+            const encodedRows = rows.map(row => {
+              const product = {
+                id: row.id,
+                name: row.name,
+                subtitle: row.name_subtitle,
+                category: row.category_name,
+                keywords: row.keywords,
+                storage: {}
+              };
+
+              // 1. Pantry Encoding & Tips
+              if (row.pantry_min !== null || row.pantry_tips !== null) {
+                product.storage.pantry = {
+                  min: row.pantry_min,
+                  max: row.pantry_max,
+                  metric: row.pantry_metric,
+                  tips: row.pantry_tips
+                };
+              }
+
+              // 2. Refrigerate Encoding & Tips
+              if (row.refrigerate_min !== null || row.refrigerate_tips !== null) {
+                product.storage.refrigerate = {
+                  min: row.refrigerate_min,
+                  max: row.refrigerate_max,
+                  metric: row.refrigerate_metric,
+                  tips: row.refrigerate_tips
+                };
+              }
+
+              // 3. Freezer Encoding & Tips
+              if (row.freezer_min !== null || row.freezer_tips !== null) {
+                product.storage.freezer = {
+                  min: row.freezer_min,
+                  max: row.freezer_max,
+                  metric: row.freezer_metric,
+                  tips: row.freezer_tips
+                };
+              }
+
+              return product;
+            });
+
     res.json({
-      count: rows.length,
+      count: encodedRows.length,
       query: query || 'all',
-      results: rows
+      results: encodedRows
     });
   });
 });
