@@ -20,9 +20,10 @@ export default function SearchBar({ onSearch }) {
     <form onSubmit={e => { e.preventDefault(); onSearch(text); }}>
       <input list="ingredients" value={text} onChange={e => setText(e.target.value)} placeholder="ingredient" />
       <datalist id="ingredients">
-          {names
-          .filter(n => n.toLowerCase().startsWith(text.toLowerCase()))
-          .map(n => <option key={n} value={n} />)} 
+            {names
+          .filter(n => text && n.toLowerCase().startsWith(text.toLowerCase()))
+          .slice(0, 8)
+          .map(n => <option key={n} value={n} />)}
       </datalist>
       <button>Search</button>
     </form>
