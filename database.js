@@ -133,29 +133,15 @@ function checkAndImportCSV() {
         .on('end', () => {
           stmt.finalize();
           console.log('Products CSV import complete!');
-          seedDummyUsers();
+          startServer();
         });
     } else {
       console.log(`Products already imported (${row.count} items found).`);
-      seedDummyUsers();
+      startServer();
     }
   });
 }
 
-async function seedDummyUsers() {
-  const hashedPassword = await bcrypt.hash('password123', 10);
-  const dummyUsers = [
-    { username: 'vegan_alice', prefs: JSON.stringify({ diet: 'vegan', allergies: ['nuts'] }) },
-    { username: 'keto_bob', prefs: JSON.stringify({ diet: 'keto', allergies: [] }) }
-  ];
-
-  const stmt = db.prepare(`INSERT OR IGNORE INTO users (username, password_hash, dietary_preferences) VALUES (?, ?, ?)`);
-  dummyUsers.forEach(user => stmt.run(user.username, hashedPassword, user.prefs));
-  stmt.finalize(() => {
-    console.log('Dummy test users seeded successfully!');
-    startServer();
-  });
-}
 
 // Root Welcome Route
 app.get('/', (req, res) => {
