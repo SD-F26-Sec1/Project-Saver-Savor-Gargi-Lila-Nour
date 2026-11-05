@@ -16,6 +16,7 @@ export default function App() {
       sort: 'popularity',
       sortDirection: 'desc',
       fillIngredients: 'true',
+      addRecipeInformation: 'true',
       number: '6',
       apiKey: API_KEY,
     });
@@ -53,7 +54,13 @@ export default function App() {
     <div style={{ padding: '20px' }}>
       <SearchBar onSearch={search} />
       {message && <p>{message}</p>}
-      {recipes.map(r => <div key={r.id}><h3>{r.title}</h3><img src={r.image} width="150" alt="" /></div>)}
+      {recipes.map(r => (
+        <a key={r.id} href={r.sourceUrl || r.spoonacularSourceUrl} target="_blank" rel="noreferrer"
+        style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+        <h3>{r.title}</h3>
+        <img src={r.image} width="150" alt="" />
+        </a>
+      ))}
     </div>
   );
 }
