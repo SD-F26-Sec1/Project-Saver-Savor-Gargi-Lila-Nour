@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SearchBar from './searchbar';
+import RecipeResults from './searchresults';
 
 const API_KEY = process.env.REACT_APP_SPOONACULAR_KEY;
 
@@ -17,7 +18,7 @@ export default function App() {
       sortDirection: 'desc',
       fillIngredients: 'true',
       addRecipeInformation: 'true',
-      number: '6',
+      number: '12',
       apiKey: API_KEY,
     });
 
@@ -54,13 +55,7 @@ export default function App() {
     <div style={{ padding: '20px' }}>
       <SearchBar onSearch={search} />
       {message && <p>{message}</p>}
-      {recipes.map(r => (
-        <a key={r.id} href={r.sourceUrl || r.spoonacularSourceUrl} target="_blank" rel="noreferrer"
-        style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
-        <h3>{r.title}</h3>
-        <img src={r.image} width="150" alt="" />
-        </a>
-      ))}
+      <RecipeResults recipes={recipes} />
     </div>
   );
 }
