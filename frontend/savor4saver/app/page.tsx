@@ -7,7 +7,7 @@ export default function Home() {
         <form action="">
           <h1>savor&saver</h1>
           <h4>Already have an account?</h4>
-          <Link href="/login" className="login-button">
+          <Link href="/login" className="login_button">
             Login
           </Link>
           <p>This project began with the goal of preventing food waste<br/>
@@ -16,7 +16,7 @@ export default function Home() {
           recipes and timely reminders about your perishable items,<br/>
           we hope to help you make the most of what you already have<br/>
           rather than buying more.</p>
-          <Link href="register.html" className="register_button">
+          <Link href="/register" className="register_button">
             Register Now
           </Link>
         </form>
