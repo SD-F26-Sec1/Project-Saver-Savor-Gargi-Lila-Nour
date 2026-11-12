@@ -1,29 +1,28 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Katibeh, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const katibeh = Katibeh({
   subsets: ["latin"],
+  weight: "400", //Katibeh is not a variable font, so weight is required
+  variable: "--font-katibeh",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const hanken = Hanken_Grotesk({ //no weight bc we use multiple boldnesses for this font
   subsets: ["latin"],
+  variable: "--font-hanken",
 });
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${katibeh.variable} ${hanken.variable}`}>
+      <body className="font-sans">{children}</body>
+    </html>
+  );
+}
+
 
 export const metadata: Metadata = {
   title: "savor&saver",
   description: "Current temporary homepage",
 };
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
-    </html>
-  );
-}
