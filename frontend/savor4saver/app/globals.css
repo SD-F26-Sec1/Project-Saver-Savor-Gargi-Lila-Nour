@@ -1,14 +1,14 @@
 @import "tailwindcss";
-/*temp root*/
+/*temp root
 :root { 
   --primary-color: #2563eb;
   --text-color: #1f2937;
   --base-spacing: 16px;
   font-size: 16px;
-}
+} */
 
 /*Start with foundations: Define your colors, typography, and spacing first*/
-@theme inline {
+@theme {
   --color-cream: #faf6e9;
   --color-olive: #8c9457;
   --color-maroon: #551f3c;
