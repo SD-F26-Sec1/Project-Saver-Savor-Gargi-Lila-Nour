@@ -78,7 +78,7 @@ function checkAndImportCSV() {
         return null;
       }
 
-      fs.createReadStream('database/foodkeeper_products.csv')
+      fs.createReadStream('foodkeeper_products.csv')
         .pipe(csv())
         .on('data', (row) => {
           if (isFirstRow) {
