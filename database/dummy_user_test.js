@@ -2,7 +2,7 @@ const sqlite3 = require('sqlite3').verbose();
 const assert = require('assert');
 
 // Connect to the SQLite database
-const db = new sqlite3.Database('./test_database.sqlite', (err) => {
+const db = new sqlite3.Database('./database/savor-saver-database.sqlite', (err) => {
   if (err) {
     console.error('Database connection failed:', err.message);
     process.exit(1);
