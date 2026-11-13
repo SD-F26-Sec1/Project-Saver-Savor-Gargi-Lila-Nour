@@ -1,0 +1,33 @@
+@import "tailwindcss";
+/*temp root
+:root { 
+  --primary-color: #2563eb;
+  --text-color: #1f2937;
+  --base-spacing: 16px;
+  font-size: 16px;
+} */
+
+/*Start with foundations: Define your colors, typography, and spacing first*/
+@theme {
+  --color-cream: #faf6e9;
+  --color-olive: #8c9457;
+  --color-maroon: #551f3c;
+  --color-mist: #c3d2db;
+  --color-ink: #3a2a2a;
+
+  --font-display: var(--font-katibeh), serif;
+  --font-sans: var(--font-dm-sans), sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
