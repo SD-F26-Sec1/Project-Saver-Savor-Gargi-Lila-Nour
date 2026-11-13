@@ -17,7 +17,7 @@ export default function RegisterPage() {
           <br />
           <input type="password" name="password" placeholder="Password" required />
           <br />
-          <input type="Confirm Password" name="ConfirmPassword" placeholder="ConfirmPassword" required />
+          <input type="password" name="ConfirmPassword" placeholder="ConfirmPassword" required />
           <br />
           <button type="submit" name="createAccount">Create Account</button>
           <p>
