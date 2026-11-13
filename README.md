@@ -58,7 +58,7 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
    ```bash
    npm install express sqlite3 csv-parser bcrypt
 3. Start the server:
-    node test.js
+    node database.js
 4. Test the product search:
     http://localhost:3000/api/products/search?query=milk
 

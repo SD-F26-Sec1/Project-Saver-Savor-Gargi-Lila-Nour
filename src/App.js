@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
+import SearchBar from './searchbar';
+import RecipeResults from './searchresults';
 
 const API_KEY = process.env.REACT_APP_SPOONACULAR_KEY;
 
 export default function App() {
-  const [ingredient, setIngredient] = useState('');
   const [recipes, setRecipes] = useState([]);
   const [message, setMessage] = useState('');
 
-  const search = async (e) => {
-    e.preventDefault();
+  const search = async (ingredient) => {
     setMessage('');
 
     const params = new URLSearchParams({
@@ -17,7 +17,8 @@ export default function App() {
       sort: 'popularity',
       sortDirection: 'desc',
       fillIngredients: 'true',
-      number: '6',
+      addRecipeInformation: 'true',
+      number: '12',
       apiKey: API_KEY,
     });
 
@@ -52,12 +53,9 @@ export default function App() {
 
   return (
     <div style={{ padding: '20px' }}>
-      <form onSubmit={search}>
-        <input value={ingredient} onChange={(e) => setIngredient(e.target.value)} placeholder="ingredient" />
-        <button>Search</button>
-      </form>
+      <SearchBar onSearch={search} />
       {message && <p>{message}</p>}
-      {recipes.map(r => <div key={r.id}><h3>{r.title}</h3><img src={r.image} width="150" alt="" /></div>)}
+      <RecipeResults recipes={recipes} />
     </div>
   );
 }
