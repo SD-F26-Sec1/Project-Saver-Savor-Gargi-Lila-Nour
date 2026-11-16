@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Katibeh, Hanken_Grotesk } from "next/font/google";
+
 import "./globals.css";
 
 const katibeh = Katibeh({
@@ -10,7 +11,7 @@ const katibeh = Katibeh({
 
 const hanken = Hanken_Grotesk({ //no weight bc we use multiple boldnesses for this font
   subsets: ["latin"],
-  variable: "--font-hanken",
+  variable: "--font-hanken-grotesk",
 });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
