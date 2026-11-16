@@ -10,7 +10,7 @@ const PORT = 3000;
 app.use(express.json());
 
 // Open local test database file
-const db = new sqlite3.Database('./test_database.sqlite', (err) => {
+const db = new sqlite3.Database('./database/savor-saver-database.sqlite', (err) => {
   if (err) console.error('Error opening database', err.message);
   else console.log('Connected to local SQLite test database.');
 });
