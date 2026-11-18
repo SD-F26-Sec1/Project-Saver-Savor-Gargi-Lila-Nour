@@ -8,19 +8,23 @@ export default function App() {
   const [recipes, setRecipes] = useState([]);
   const [message, setMessage] = useState('');
 
-  const search = async (ingredient) => {
+  const search = async (ingredient, filters = {}) => {
     setMessage('');
 
     const params = new URLSearchParams({
       includeIngredients: ingredient,
-      type: 'main course',
       sort: 'popularity',
       sortDirection: 'desc',
       fillIngredients: 'true',
       addRecipeInformation: 'true',
       number: '12',
-      apiKey: API_KEY,
+      apiKey: API_KEY
     });
+
+    //only adds the filters the user  picked
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key, value);
+      }
 
     const res = await fetch(`https://api.spoonacular.com/recipes/complexSearch?${params}`);
     const data = await res.json();
