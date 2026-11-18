@@ -25,6 +25,20 @@ db.serialize(() => {
     dietary_preferences TEXT
   )`);
 
+    // Create Pantry Items table, one row per item a user adds
+  db.run(`CREATE TABLE IF NOT EXISTS pantry_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    product_id INTEGER REFERENCES products(id),
+    name TEXT NOT NULL,
+    storage TEXT NOT NULL DEFAULT 'fridge',
+    added_on TEXT NOT NULL
+  )`);
+
+  //temporary demo user until login is connected
+  db.run(`INSERT OR IGNORE INTO users (username, password_hash, dietary_preferences)
+          VALUES ('demo', 'fake_hash', '{}')`);
+
   // Create Products table with your full schema
   db.run(`CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, name_subtitle TEXT, category_id INTEGER, category_name TEXT,
