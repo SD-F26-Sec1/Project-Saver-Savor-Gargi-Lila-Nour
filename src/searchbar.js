@@ -6,9 +6,6 @@ const DIETS = ['vegetarian', 'vegan', 'ketogenic', 'pescetarian', 'paleo'];
 const INTOLERANCES = ['dairy', 'egg', 'gluten', 'peanut', 'tree nut', 'shellfish', 'seafood', 'soy', 'sesame'];
 const CUISINES = ['american', 'italian', 'mexican', 'chinese', 'indian', 'japanese', 'thai', 'mediterranean', 'middle eastern'];
 
-//freshness icons from the figma icon list (placeholders until we export the real ones)
-const STATUS_ICONS = { bloom: '🌷', bud: '🌱', wilted: '🥀' };
-
 //search bar that opens into a panel with filters, pantry items, and suggested searches
 export default function SearchBar({ onSearch, pantry = [], recommended = [], top = [] }) {
   const [names, setNames] = useState([]);
@@ -123,18 +120,6 @@ export default function SearchBar({ onSearch, pantry = [], recommended = [], top
                 {checkboxGroup('Cuisine', 'cuisine', CUISINES)}
               </div>
             )}
-
-            <section className="search-section">
-              <h3>Pantry search</h3>
-              <div className="pantry-icons">
-                {pantry.map(item => (
-                  <button key={item.name} type="button" className="pantry-icon" onClick={() => runSearch(item.name)}>
-                    <span className="status-icon">{STATUS_ICONS[item.status]}</span>
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </section>
 
             <section className="search-section">
               <h3>Recommended searches</h3>
