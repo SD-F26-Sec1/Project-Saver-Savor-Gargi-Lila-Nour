@@ -9,7 +9,6 @@ export default function PantryPage({ onBack }) {
   const [names, setNames] = useState([]);
   const [item, setItem] = useState('');
   const [addedOn, setAddedOn] = useState(new Date().toISOString().slice(0, 10)); //today
-  const [storage, setStorage] = useState('fridge');
   const [added, setAdded] = useState([]);
   const [error, setError] = useState('');
 
@@ -33,8 +32,7 @@ export default function PantryPage({ onBack }) {
       const res = await fetch(`/api/users/${USERNAME}/pantry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: item.trim(), storage, addedOn }),
-      });
+        body: JSON.stringify({ name: item.trim(), addedOn }),        body: JSON.stringify({ name: item.trim(), addedOn }),      });
       if (!res.ok) throw new Error();
       setAdded([...added, await res.json()]);
       setItem('');
@@ -63,15 +61,6 @@ export default function PantryPage({ onBack }) {
         <label>
           Date added{' '}
           <input type="date" value={addedOn} onChange={e => setAddedOn(e.target.value)} />
-        </label>
-        <br />
-        <label>
-          Stored in{' '}
-          <select value={storage} onChange={e => setStorage(e.target.value)}>
-            <option value="fridge">fridge</option>
-            <option value="pantry">pantry</option>
-            <option value="freezer">freezer</option>
-          </select>
         </label>
         <br />
         <button>Add item</button>
