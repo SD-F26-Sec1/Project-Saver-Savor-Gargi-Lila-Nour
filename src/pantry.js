@@ -32,7 +32,7 @@ export default function PantryPage({ onBack }) {
       const res = await fetch(`/api/users/${USERNAME}/pantry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: item.trim(), addedOn }),        body: JSON.stringify({ name: item.trim(), addedOn }),      });
+        body: JSON.stringify({ name: item.trim(), addedOn }), });
       if (!res.ok) throw new Error();
       setAdded([...added, await res.json()]);
       setItem('');
