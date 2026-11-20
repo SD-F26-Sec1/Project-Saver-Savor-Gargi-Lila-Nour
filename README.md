@@ -62,6 +62,22 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
 4. Test the product search:
     http://localhost:3000/api/products/search?query=milk
 
+To run the pantry shelf life backend test:
+
+1. Start the server:
+    node database.js
+2. Using second terminal add a dummy test item (POST):
+   Invoke-RestMethod -Uri "http://localhost:3000/api/users/demo/pantry" `
+  -Method Post `
+   -ContentType "application/json" `
+   -Body '{"name":"cilantro","addedOn":"2026-11-15","storage":"pantry"}'
+
+    Make sure that date is in YYYY-MM-DD format
+3. Verify the dummy test item and its shelf life (GET):
+   Invoke-RestMethod -Uri "http://localhost:3000/api/users/demo/pantry" | ConvertTo-Json -Depth 5
+
+OR Open http://localhost:3000/api/users/demo/pantry in your browser to inspect daysElapsed, shelfLife, and status
+
 ## Navigating Website (Run Instructions -> How users can use the product)
 
 **Note: this is still under progress and following designs based on Figma
