@@ -6,8 +6,8 @@ const DIETS = ['vegetarian', 'vegan', 'ketogenic', 'pescetarian', 'paleo'];
 const INTOLERANCES = ['dairy', 'egg', 'gluten', 'peanut', 'tree nut', 'shellfish', 'seafood', 'soy', 'sesame'];
 const CUISINES = ['american', 'italian', 'mexican', 'chinese', 'indian', 'japanese', 'thai', 'mediterranean', 'middle eastern'];
 
-//search bar that opens into a panel with filters, pantry items, and suggested searches
-export default function SearchBar({ onSearch, pantry = [], recommended = [], top = [] }) {
+//search bar that opens into a panel with filters and suggested searches
+export default function SearchBar({ onSearch, recommended = [], top = [] }) {
   const [names, setNames] = useState([]);
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -89,6 +89,7 @@ export default function SearchBar({ onSearch, pantry = [], recommended = [], top
               .slice(0, 8)
               .map(n => <option key={n} value={n} />)}
           </datalist>
+          <button type="submit">Search</button>
         </form>
 
         {open && (
