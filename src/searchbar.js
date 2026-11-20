@@ -63,7 +63,7 @@ export default function SearchBar({ onSearch }) {
           .slice(0, 8)
           .map(n => <option key={n} value={n} />)}
       </datalist>
-      <button>Search</button>
+      <button type="submit">Search</button>
       <button type="button" onClick={() => setShowFilters(!showFilters)}>
         {showFilters ? 'Hide filters' : 'Filters'}
       </button>
