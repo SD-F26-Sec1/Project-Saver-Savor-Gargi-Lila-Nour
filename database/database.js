@@ -31,7 +31,7 @@ db.serialize(() => {
     username TEXT UNIQUE,
     email TEXT UNIQUE,
     password_hash TEXT,
-    dietary_preferences TEXT
+    dietary_preferences TEXT DEFAULT '{}' //dietary preferences is a placeholder for QnA
   )`);
 
     // Create Pantry Items table, one row per item a user adds
