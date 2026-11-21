@@ -12,19 +12,26 @@ export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if(password !== confirmPassword){
+        setError("Passwords do not match.");
+        return;
+    }
+
     setLoading(true);
 
     try {
       const res = await fetch(`${API_BASE}/api/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
+        body: JSON.stringify({ username: name.trim(), email: email.trim(), password }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -58,29 +65,37 @@ export default function RegisterPage() {
         </h1>
          <div className="flex w-[430px] max-w-full flex-col items-center rounded-2xl bg-olive px-8 pb-16 pt-14">
           <h2 className="font-sans text-4xl font-bold text-cream">Register</h2>
-          <form className="mt-8 flex w-full flex-col items-center gap-4">
+          <form onSubmit={handleSubmit} className="mt-8 flex w-full flex-col items-center gap-4">
             <input 
-              type="text" name="name" placeholder="Name" required 
+              type="text" name="username" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required
               className="w-full rounded-xl border-2 border-maroon bg-mist px-4 py-2.5 text-lg text-cream placeholder:text-cream focus:outline-none focus:ring-2 focus:ring-maroon/50"/>
             <input 
-              type="email" name="email" placeholder="Email" required
+              type="email" name="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required
               className="w-full rounded-xl border-2 border-maroon bg-mist px-4 py-2.5 text-lg text-cream placeholder:text-cream focus:outline-none focus:ring-2 focus:ring-maroon/50"
             />
             <input 
-              type="password" name="password" placeholder="Password" required
+              type="password" name="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required
               className="w-full rounded-xl border-2 border-maroon bg-mist px-4 py-2.5 text-lg text-cream placeholder:text-cream focus:outline-none focus:ring-2 focus:ring-maroon/50"
             />
+
+            {error && (
+                <p role="alert" className="w-full text-sm font-medium text-cream">
+                    {error}
+                </p>
+            )}
+
             <input 
-              type="password" name="ConfirmPassword" placeholder="ConfirmPassword" required
+              type="password" name="ConfirmPassword" placeholder="ConfirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required
               className="w-full rounded-xl border-2 border-maroon bg-mist px-4 py-2.5 text-lg text-cream placeholder:text-cream focus:outline-none focus:ring-2 focus:ring-maroon/50"
             />
 
             <button
               type="submit"
               name="register"
+              disabled={loading}
               className="mt-3 w-44 rounded-xl bg-maroon py-3.5 text-lg font-bold text-cream transition hover:opacity-80"
             >
-              Register
+              {loading ? "Registering..." : "Register"}
             </button>
 
             <p className="mt-2 text-base text-cream">
