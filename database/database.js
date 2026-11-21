@@ -4,10 +4,12 @@ const sqlite3 = require('sqlite3').verbose();
 const csv = require('csv-parser');
 const bcrypt = require('bcrypt');
 const path = require('path');
+const cors = require('cors');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
+app.use(cors());
 app.use(express.json());
 
 // Allow frontend to fetch /foodkeeper_products.csv
@@ -69,7 +71,13 @@ db.serialize(() => {
 
 function checkAndImportCSV() {
   db.get("SELECT COUNT(*) as count FROM products", (err, row) => {
-    if (row.count === 0) {
+
+    if (err) {
+      console.error('Error counting products:', err.message);
+      return startServer();
+    }
+
+    if (row.count === 0 || !row) {
       console.log('Importing foodkeeper_products.csv into SQLite...');
 
       const stmt = db.prepare(`INSERT INTO products (

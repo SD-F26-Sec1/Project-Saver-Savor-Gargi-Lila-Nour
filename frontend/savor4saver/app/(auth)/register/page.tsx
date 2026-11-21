@@ -31,7 +31,7 @@ export default function RegisterPage() {
       const res = await fetch(`${API_BASE}/api/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: name.trim(), email: email.trim(), password }),
+        body: JSON.stringify({ username: username.trim(), email: email.trim(), password }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -45,7 +45,7 @@ export default function RegisterPage() {
       if (data.user || data.username) {
         localStorage.setItem(
           "savorSaverUser",
-          JSON.stringify(data.user || { username: data.username || username, email })
+          JSON.stringify(data.user || { username: data.username || username.trim(), email: email.trim() })
         );
       }
 
