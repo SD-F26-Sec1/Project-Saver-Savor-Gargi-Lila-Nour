@@ -19,12 +19,13 @@ const db = new sqlite3.Database(dbPath, (err) => {
 });
 
 // Ensure users table exists
+//dietary preferences is a placeholder for QnA
 db.run(`CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE,
     email TEXT UNIQUE,
     password_hash TEXT,
-    dietary_preferences TEXT DEFAULT '{}'  //dietary preferences is a placeholder for QnA
+    dietary_preferences TEXT DEFAULT '{}'
 )`);
 
 // Registration Endpoint

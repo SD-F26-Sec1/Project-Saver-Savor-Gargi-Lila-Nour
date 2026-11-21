@@ -26,12 +26,13 @@ const db = new sqlite3.Database('./database/savor-saver-database.sqlite', (err) 
 // Initialize Tables & Import CSV
 db.serialize(() => {
   // Create Users table
+   //dietary preferences is a placeholder for QnA
   db.run(`CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE,
     email TEXT UNIQUE,
     password_hash TEXT,
-    dietary_preferences TEXT DEFAULT '{}' //dietary preferences is a placeholder for QnA
+    dietary_preferences TEXT DEFAULT '{}'
   )`);
 
     // Create Pantry Items table, one row per item a user adds
