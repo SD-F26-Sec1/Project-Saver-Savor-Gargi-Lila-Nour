@@ -56,7 +56,8 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
 1. Ensure `foodkeeper_products.csv` is in the root directory.
 2. Install dependencies:
    ```bash
-   npm install express sqlite3 csv-parser bcrypt
+   npm install express sqlite3 csv-parser bcrypt cors
+
 3. Start the server:
     node database.js
 4. Test the product search:
