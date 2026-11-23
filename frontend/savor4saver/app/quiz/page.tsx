@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 
+
 type QuestionKey = 'intolerances' | 'diet' | 'cuisine';
 
-//the quiz questions, each one sets a spoonacular filter
+//the quiz questions each one sets a spoonacular filter
 const QUESTIONS: { key: QuestionKey; question: string; options: string[] }[] = [
   { key: 'intolerances', question: 'What food allergies do you have?',
     options: ['dairy', 'egg', 'gluten', 'peanut', 'tree nut', 'shellfish', 'seafood', 'soy', 'sesame'] },
@@ -17,6 +18,7 @@ const QUESTIONS: { key: QuestionKey; question: string; options: string[] }[] = [
 //personalized quiz shown after sign up
 export default function QuizPage() {
   const [answers, setAnswers] = useState<Record<QuestionKey, string[]>>({ intolerances: [], diet: [], cuisine: [] });
+  const [step, setStep] = useState(0);
 
   //checks or unchecks one answer
   const toggle = (key: QuestionKey, option: string) => {
@@ -26,9 +28,10 @@ export default function QuizPage() {
 
   return (
     <div style={{ padding: 20 }}>
-      <h1>Tell us about you</h1>
+      <h1>Tell us about you!</h1>
+      <p>Question {step + 1} of {QUESTIONS.length}</p>
 
-      {QUESTIONS.map(q => (
+      {QUESTIONS.filter((_, i) => i === step).map(q => (
         <fieldset key={q.key}>
           <legend>{q.question}</legend>
           {q.options.map(option => (
@@ -38,6 +41,8 @@ export default function QuizPage() {
           ))}
         </fieldset>
       ))}
+      {step > 0 && <button type="button" onClick={() => setStep(step - 1)}>Back</button>}{' '}
+      {step < QUESTIONS.length - 1 && <button type="button" onClick={() => setStep(step + 1)}>Next</button>}
     </div>
   );
 }
