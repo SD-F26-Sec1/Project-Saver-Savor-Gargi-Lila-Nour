@@ -79,6 +79,14 @@ To run the pantry shelf life backend test:
 
 OR Open http://localhost:3000/api/users/demo/pantry in your browser to inspect daysElapsed, shelfLife, and status
 
+To run pantry/page.tsx
+
+3 terminal tabs
+1st tab: $env:PORT="4001"; node database.js
+2nd tab: $env:PORT="4000"; node server.js
+3rd tab: npm run dev -- -p 3001
+
+
 ## Navigating Website (Run Instructions -> How users can use the product)
 
 **Note: this is still under progress and following designs based on Figma
