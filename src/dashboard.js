@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import SearchBar from './searchbar';
 import RecipeResults from './searchresults';
+import { TIPS } from './tips';
 
 const API_KEY = process.env.REACT_APP_SPOONACULAR_KEY;
 
@@ -11,6 +12,9 @@ const USERNAME = 'demo';
 export default function Dashboard({ onOpenPantry }) {
   const [recipes, setRecipes] = useState([]);
   const [pantry, setPantry] = useState([]);
+
+  //picks one random tip when the dashboard opens
+  const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
 
   //load this user's pantry items from the database when the dashboard opens
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function Dashboard({ onOpenPantry }) {
       <div className="dash-top">
         <SearchBar onSearch={search} />
         <p className="tip">
-          <strong>tip of day:</strong> save the scraps of vegetables to make into a delicious broth later
+          <strong>tip of day:</strong> {tip}
         </p>
       </div>
 
