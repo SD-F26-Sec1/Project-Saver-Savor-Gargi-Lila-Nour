@@ -1,6 +1,7 @@
+'use client';
 import { useState, FormEvent } from "react";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 interface LoginProps {
   onSuccess: () => void;
