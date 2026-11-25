@@ -49,7 +49,7 @@ export default function RegisterPage() {
         );
       }
 
-      router.push("/login");
+      router.push("/quiz");
       router.refresh();
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
