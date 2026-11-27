@@ -1,15 +1,17 @@
 "use client"
 
 import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 interface LoginProps {
-  onSuccess: () => void;
-  onGoToRegister: () => void;
+  onSuccess?: () => void;
+  onGoToRegister?: () => void;
 }
 
 export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,12 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
         );
       }
 
-      onSuccess();
+      if (onSuccess)
+      {onSuccess();
+      } else {
+              router.push("/dashboard");
+              router.refresh();
+              }
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
       setLoading(false);
