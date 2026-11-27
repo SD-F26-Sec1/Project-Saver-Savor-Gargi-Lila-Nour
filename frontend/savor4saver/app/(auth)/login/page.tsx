@@ -1,13 +1,13 @@
+'use client';
+
 import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-interface LoginProps {
-  onSuccess: () => void;
-  onGoToRegister: () => void;
-}
 
-export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
+export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,8 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
         );
       }
 
-      onSuccess();
+      router.push("/dashboard");
+      router.refresh();
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
       setLoading(false);
@@ -81,14 +82,7 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
 
             <p className="mt-2 text-base text-cream">
               Don&apos;t have an account?{" "}
-              <a
-                href="#register"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onGoToRegister();
-                }}
-                className="underline transition hover:opacity-80"
-              >
+              <a href="/register" className="underline transition hover:opacity-80">
                 Register
               </a>
             </p>
