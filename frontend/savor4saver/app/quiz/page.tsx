@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 type QuestionKey = 'intolerances' | 'diet' | 'cuisine';
 
 //the quiz questions each one sets a spoonacular filter
@@ -19,11 +21,35 @@ const QUESTIONS: { key: QuestionKey; question: string; options: string[] }[] = [
 export default function QuizPage() {
   const [answers, setAnswers] = useState<Record<QuestionKey, string[]>>({ intolerances: [], diet: [], cuisine: [] });
   const [step, setStep] = useState(0);
+  const router = useRouter();
+  const [error, setError] = useState('');
 
   //checks or unchecks one answer
   const toggle = (key: QuestionKey, option: string) => {
     const list = answers[key];
     setAnswers({ ...answers, [key]: list.includes(option) ? list.filter(o => o !== option) : [...list, option] });
+  };
+
+    //saves the answers to the user who just signed up, then goes to the dashboard
+  const submit = async () => {
+    setError('');
+    const user = new URLSearchParams(window.location.search).get('user') || 'demo';
+    try {
+      const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(user)}/preferences`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          intolerances: answers.intolerances.join(','),
+          diet: answers.diet.join(','),
+          cuisine: answers.cuisine.join(','),
+          quizDone: true,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      router.push('/dashboard');
+    } catch {
+      setError("Couldn't save your answers. Is the server running?");
+    }
   };
 
   return (
@@ -43,6 +69,12 @@ export default function QuizPage() {
       ))}
       {step > 0 && <button type="button" onClick={() => setStep(step - 1)}>Back</button>}{' '}
       {step < QUESTIONS.length - 1 && <button type="button" onClick={() => setStep(step + 1)}>Next</button>}
+      {step === QUESTIONS.length - 1 && (
+        <button type="button" onClick={submit}>
+          Submit
+        </button>
+      )}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
     </div>
   );
 }
