@@ -4,7 +4,7 @@ const csv = require('csv-parser');
 const path = require('path');
 
 // Open database file
-const dbPath = path.join(__dirname, 'database', 'savor-saver-database.sqlite');
+const dbPath = path.join(__dirname, 'savor-saver-database.sqlite');
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Database connection error:', err.message);
@@ -12,6 +12,9 @@ const db = new sqlite3.Database(dbPath, (err) => {
     console.log('Connected to SQLite database.');
   }
 });
+
+fs.createReadStream(path.join(__dirname, '..', 'foodkeeper_products.csv'))
+    .pipe(csv())
 
 // Initialize Tables & Import CSV
 function initializeDatabase(onReady) {
@@ -54,16 +57,17 @@ function initializeDatabase(onReady) {
       freezer_max INTEGER, freezer_metric TEXT, freezer_tips TEXT, dop_freezer_min INTEGER,
       dop_freezer_max INTEGER, dop_freezer_metric TEXT, dop_freezer_tips TEXT
     )`, () => {
-      checkAndImportCSV();
+      checkAndImportCSV(onReady);
     });
   });
+}
 
 function checkAndImportCSV(onReady) {
   db.get("SELECT COUNT(*) as count FROM products", (err, row) => {
 
     if (err) {
       console.error('Error counting products:', err.message);
-      if (onReady) onReady;
+      if (onReady) onReady();
       return;
     }
 
@@ -100,7 +104,7 @@ function checkAndImportCSV(onReady) {
         return null;
       }
 
-      fs.createReadStream(path.join(__dirname,'foodkeeper_products.csv'))
+      fs.createReadStream(path.join(__dirname, '..', 'foodkeeper_products.csv'))
         .pipe(csv())
         .on('data', (row) => {
           if (isFirstRow) {
@@ -152,11 +156,11 @@ function checkAndImportCSV(onReady) {
         .on('end', () => {
           stmt.finalize();
           console.log('Products CSV import complete!');
-          if (onReady) onReady;
+          if (onReady) onReady();
         });
     } else {
       console.log(`Products already imported (${row.count} items found).`);
-      if (onReady) onReady;
+      if (onReady) onReady();
     }
   });
 }

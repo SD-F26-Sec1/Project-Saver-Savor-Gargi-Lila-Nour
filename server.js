@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
 const path = require('path');
-const { db, initializeDatabase } = require('./database');
+const { db, initializeDatabase } = require('./database/database');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,7 +14,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Connect to SQLite database inside database folder
 app.get('/foodkeeper_products.csv', (req, res) => {
-  res.sendFile(path.join(__dirname, 'foodkeeper_products.csv'));
+  res.sendFile(path.join(__dirname, '..', 'foodkeeper_products.csv'));
 });
 
 // Root Welcome Route

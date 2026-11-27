@@ -81,10 +81,9 @@ OR Open http://localhost:3000/api/users/demo/pantry in your browser to inspect d
 
 To run pantry/page.tsx
 
-3 terminal tabs
-1st tab: $env:PORT="4001"; node database/database.js
-2nd tab: $env:PORT="4000"; node server.js
-3rd tab: npm run dev -- -p 3001
+2 terminal tabs
+1st tab: $env:PORT="4000"; node server.js
+2nd tab: npm run dev -- -p 3001 from ./frontend/savor4saver
 
 
 ## Navigating Website (Run Instructions -> How users can use the product)
