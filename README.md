@@ -58,33 +58,20 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
    ```bash
    npm install express sqlite3 csv-parser bcrypt cors
 
-3. Start the server:
-    node database.js
-4. Test the product search:
-    http://localhost:3000/api/products/search?query=milk
+**Running the Application: Open 2 terminal tabs
 
-To run the pantry shelf life backend test:
+Terminal 1 (Backend API & SQLite):
 
-1. Start the server:
-    node database.js
-2. Using second terminal add a dummy test item (POST):
-   Invoke-RestMethod -Uri "http://localhost:3000/api/users/demo/pantry" `
-  -Method Post `
-   -ContentType "application/json" `
-   -Body '{"name":"cilantro","addedOn":"2026-11-15","storage":"pantry"}'
+Run from project root:
 
-    Make sure that date is in YYYY-MM-DD format
-3. Verify the dummy test item and its shelf life (GET):
-   Invoke-RestMethod -Uri "http://localhost:3000/api/users/demo/pantry" | ConvertTo-Json -Depth 5
+    $env:PORT="4000"; node server.js
 
-OR Open http://localhost:3000/api/users/demo/pantry in your browser to inspect daysElapsed, shelfLife, and status
+Terminal 2 (Next.js Frontend):
 
-To run pantry/page.tsx
+Run from ./frontend/savor4saver:
 
-2 terminal tabs
-1st tab: $env:PORT="4000"; node server.js
-2nd tab: npm run dev -- -p 3001 from ./frontend/savor4saver
-
+    cd ./frontend/savor4saver
+    npm run dev -- -p 3001
 
 ## Navigating Website (Run Instructions -> How users can use the product)
 
