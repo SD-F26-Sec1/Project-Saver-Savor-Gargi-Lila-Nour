@@ -2,10 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import SearchBar from "../../../../src/searchbar";
-import RecipeResults from "../../../../src/searchresults";
-
-const API_KEY = process.env.NEXT_PUBLIC_SPOONACULAR_KEY || process.env.REACT_APP_SPOONACULAR_KEY || "";
+import SearchBarPage from "../searchbar/page";
 
 const DB_API_BASE = process.env.NEXT_PUBLIC_DB_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -23,17 +20,9 @@ interface PantryItem {
   status?: string;
 }
 
-interface Recipe {
-  id: number | string;
-  title: string;
-  image?: string;
-  [key: string]: unknown;
-}
-
 export default function DashboardPage({ onOpenPantry }: DashboardProps) {
   const router = useRouter();
   const [username, setUsername] = useState<string | null>(null);
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [pantry, setPantry] = useState<PantryItem[]>([]);
 
   // 1. Read logged-in user first before fetching anything
@@ -80,30 +69,6 @@ export default function DashboardPage({ onOpenPantry }: DashboardProps) {
     return () => window.removeEventListener("focus", handleFocus);
   }, [username, loadPantry]);
 
-  const search = async (
-    ingredient: string,
-    filters: Record<string, string> = {}
-  ) => {
-    const params = new URLSearchParams({
-      includeIngredients: ingredient,
-      sort: "popularity",
-      sortDirection: "desc",
-      addRecipeInformation: "true",
-      number: "12",
-      apiKey: API_KEY,
-    });
-
-    for (const [key, value] of Object.entries(filters)) {
-      if (value) params.set(key, value);
-    }
-
-    const res = await fetch(
-      `https://api.spoonacular.com/recipes/complexSearch?${params}`
-    );
-    const data = await res.json();
-    setRecipes(Array.isArray(data.results) ? data.results : []);
-  };
-
   return (
     <div className="dashboard">
       <header className="dash-header">
@@ -117,7 +82,7 @@ export default function DashboardPage({ onOpenPantry }: DashboardProps) {
       </header>
 
       <div className="dash-top">
-        <SearchBar onSearch={search} />
+        <SearchBarPage />
         <p className="tip">
           <strong>tip of day:</strong> save the scraps of vegetables to make
           into a delicious broth later
@@ -155,12 +120,6 @@ export default function DashboardPage({ onOpenPantry }: DashboardProps) {
             </ul>
           )}
         </section>
-
-        {recipes.length > 0 && (
-          <section className="card results-card">
-            <RecipeResults recipes={recipes} />
-          </section>
-        )}
 
         <section className="card starred-card">
           <h2>your starred recipes</h2>
