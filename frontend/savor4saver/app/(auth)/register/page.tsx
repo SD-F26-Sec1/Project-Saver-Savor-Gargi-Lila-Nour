@@ -4,7 +4,7 @@ import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function RegisterPage() {
 
@@ -49,7 +49,7 @@ export default function RegisterPage() {
         );
       }
 
-      router.push(`/quiz?user=${encodeURIComponent(username)}`);
+      router.push("/quiz");
       router.refresh();
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
