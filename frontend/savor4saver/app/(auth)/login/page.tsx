@@ -58,6 +58,7 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
 
   return (
     <main className="relative flex min-h-screen pb-4 items-center justify-center bg-cream text-ink">
+      
       <section className="z-10 flex w-full max-w-xl flex-col items-center gap-4 px-6 text-center">
         <h1 className="font-display text-5xl text-olive sm:text-6xl">
           savor&amp;saver

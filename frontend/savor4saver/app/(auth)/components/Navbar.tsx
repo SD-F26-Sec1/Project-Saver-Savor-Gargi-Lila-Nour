@@ -20,7 +20,7 @@ const navIcons = [
 
 ]
 
-const hiddenNav = ["/login", "/register"];
+const hiddenNav = ["/", "/login", "/register" ];
 
 export default function Navbar() {
     const pathname = usePathname();

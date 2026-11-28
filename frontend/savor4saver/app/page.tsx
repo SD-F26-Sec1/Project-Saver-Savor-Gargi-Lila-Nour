@@ -1,17 +1,21 @@
 import Link from "next/link";
 import Image from "next/image"
 
+import loginBG from "../background/loginDesign.png";
+
+
 export default function Home() {
   return (
     <main className="relative flex min-h-screen items-center justify-center bg-cream text-ink">
       <Image
-        src="/blobs.svg"
+        src={loginBG}
         alt=""
-        fill /*fill screen*/
+        fill
         priority
         aria-hidden
-        className="pointer-events-none object-cover"
+        className="pointer-events-none"
       />
+
 
       {/* Already have an account */}
       <header className="absolute right-0 top-0 z-10 flex items-center gap-3 p-6">
