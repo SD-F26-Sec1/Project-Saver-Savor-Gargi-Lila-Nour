@@ -91,10 +91,15 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
             <p className="mt-2 text-base text-cream">
               Don&apos;t have an account?{" "}
               <a
-                href="#register"
+                href="/register"
                 onClick={(e) => {
                   e.preventDefault();
-                  onGoToRegister();
+                  if (onGoToRegister){
+                    onGoToRegister();
+                  }
+                  else{
+                      router.push("/register");
+                      }
                 }}
                 className="underline transition hover:opacity-80"
               >
