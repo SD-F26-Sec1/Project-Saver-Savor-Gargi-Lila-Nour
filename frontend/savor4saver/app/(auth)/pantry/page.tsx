@@ -152,16 +152,7 @@ export default function PantryPage({ onBack }: PantryPageProps) {
       </h1>
       {/* blue block */}
       <div className="block bg-mist  rounded-[10px]  border-3 border-maroon bg-mist p-6 font-sans text-2xl">
-        <h1 className="font-bold text-3xl">Add to Pantry</h1>
-        {username && (
-          <p>
-            Adding items for:
-            <span className="text-olive">
-              {" "}
-              <strong>{username}</strong>
-            </span>
-          </p>
-        )}
+        <h1 className="font-bold text-3xl"><span className="text-olive px-2"><strong>{username}</strong>'s </span>Pantry</h1>
 
         {/* cream block*/}
         <div className="mt-4 flex flex-col gap-6 md:flex-row md:items-start">
