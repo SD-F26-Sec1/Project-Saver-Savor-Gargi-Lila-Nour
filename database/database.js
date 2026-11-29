@@ -26,8 +26,19 @@ function initializeDatabase(onReady) {
       username TEXT UNIQUE,
       email TEXT UNIQUE,
       password_hash TEXT,
-      dietary_preferences TEXT DEFAULT '{}'
+      dietary_preferences TEXT DEFAULT '{}',
+      favorites TEXT DEFAULT '[]'
     )`);
+
+    db.run(
+      `ALTER TABLE users ADD COLUMN favorites TEXT DEFAULT '[]'`,
+      (err) => {
+        // Ignore "duplicate column name" error if it already exists
+        if (err && !err.message.includes("duplicate column name")) {
+          console.error("Failed to add favorites column:", err.message);
+        }
+      }
+    );
 
     // Create Pantry Items table, one row per item a user adds
     db.run(`CREATE TABLE IF NOT EXISTS pantry_items (
