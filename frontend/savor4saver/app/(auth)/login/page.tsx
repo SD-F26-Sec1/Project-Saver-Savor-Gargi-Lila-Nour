@@ -1,7 +1,9 @@
 "use client"
 
+import loginBG from "../../../background/loginBG.png";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
@@ -105,6 +107,14 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
           </form>
         </div>
       </section>
+      <Image
+        src={loginBG}
+        alt=""
+        fill
+        priority
+        aria-hidden
+        className="pointer-events-none"
+      />
     </main>
   );
 }

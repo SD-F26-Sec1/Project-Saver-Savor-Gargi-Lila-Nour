@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image"
 
-import loginBG from "../background/loginDesign.png";
+import loginBG from "../background/homeDesign.png";
 
 
 export default function Home() {

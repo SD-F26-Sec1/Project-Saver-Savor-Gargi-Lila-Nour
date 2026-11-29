@@ -4,8 +4,8 @@ import { useState, FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import right from "../../background/registerBG.png";
-import left from "../../background/registerBG2.png";
+import right from "../../../background/registerBG.png";
+import left from "../../../background/registerBG2.png";
 
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
@@ -110,26 +110,20 @@ export default function RegisterPage() {
             </p>
           </form>
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3">
-          <Image
+        <Image
           src={left}
           alt=""
-          fill
           priority
           aria-hidden
-          className="object-contain object-left"
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3">
-          <Image
+          className="pointer-events-none absolute left-0 top-0 h-full w-auto -translate-x-[10%] -z-10"
+        />
+        <Image
           src={right}
           alt=""
-          fill
           priority
           aria-hidden
-          className="object-contain object-left"
-          />
-        </div>
+          className="pointer-events-none absolute right-0 top-0 h-full w-auto -z-10"
+        />
         
       </section>
     </main>
