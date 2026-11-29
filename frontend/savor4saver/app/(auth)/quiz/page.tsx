@@ -80,9 +80,11 @@ export default function QuizPage() {
 
   return (
     <div style={{ padding: 20 }}>
-      <h1>Tell us about you!</h1>
+      <h1 className="font-display px-7 py-3 leading-none text-5xl text-olive sm:text-6xl">
+        savor&amp;saver
+      </h1>
+      <h1 className = "font-sans text-3xl">Save your dietary preferences here!</h1>
       <p>Question {step + 1} of {QUESTIONS.length}</p>
-
       {QUESTIONS.filter((_, i) => i === step).map(q => (
         <fieldset key={q.key}>
           <legend>{q.question}</legend>

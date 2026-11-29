@@ -30,7 +30,7 @@ export default function Dashboard(){
       <header className="-mt-6 flex flex-col gap-4 px-7 pb-3 md:flex-row md:items-start md:gap-4">
         <Link
           href="/search"
-          className="block w-full rounded-[10px] border-3 border-maroon bg-mist py-5 pl-6 pr-4 font-sans text-2xl text-grey underline md:w-[55%] md:shrink-0"
+          className="block w-full rounded-[10px] border-3 border-maroon bg-mist py-5 pl-6 pr-4 font-sans text-2xl text-grey md:w-[55%] md:shrink-0"
         >
            Find the recipe for your next meal
         </Link>
@@ -93,11 +93,11 @@ export default function Dashboard(){
         {/* Favorites (whole card is a link) */}
         <Link
           href="/favorites"
-          className="block max-w-3xl rounded-xl border-2 border-maroon bg-cream px-8 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink]"
+          className="flex min-h-[8rem] max-w-3xl items-center rounded-xl border-3 border-maroon bg-cream px-8 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink]"
         >
-          <h2 className="mb-4 flex flex-wrap items-baseline gap-3 text-2xl font-semibold">
+          <h2 className="flex flex-wrap items-baseline items-center gap-3 text-2xl font-semibold">
             Your favorite recipes
-            <span className="text-base font-normal text-ink">
+            <span className="flex flex-wrap Items-center text-base font-normal text-ink">
               Heart a recipe to save it here
             </span>
           </h2>
