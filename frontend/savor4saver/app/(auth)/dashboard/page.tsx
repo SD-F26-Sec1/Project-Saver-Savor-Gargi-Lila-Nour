@@ -24,10 +24,10 @@ const SAMPLE_PANTRY = [
 export default function Dashboard(){
   return (
     <div className="min-h-screen bg-cream text-ink">
-      <h1 className="font-display px-7 py-3 leading-none text-5xl text-olive sm:text-6xl">
+      <h1 className="font-display px-14 py-7 leading-none text-5xl text-olive sm:text-6xl">
         savor&amp;saver
       </h1>
-      <header className="-mt-6 flex flex-col gap-4 px-7 pb-3 md:flex-row md:items-start md:gap-4">
+      <header className="-mt-9 flex flex-col gap-4 px-14 pb-3 md:flex-row md:items-start md:gap-4">
         <Link
           href="/search"
           className="block w-full rounded-[10px] border-3 border-maroon bg-mist py-5 pl-6 pr-4 font-sans text-2xl text-grey md:w-[55%] md:shrink-0"
@@ -41,10 +41,10 @@ export default function Dashboard(){
       </header>
 
       {/* pantry + fav recipes */}
-      <div className="mx-7 flex min-h-[480px] flex-col gap-12 rounded-[10px] border-3 border-olive bg-brown px-4 py-8 md:px-10 md:py-12">
+      <div className="mx-14 flex min-h-[480px] flex-col gap-12 rounded-[10px] border-3 border-olive bg-brown px-4 py-8 md:px-10 md:py-12">
         <Link
           href="/pantry"
-          className="block max-w-3xl rounded-xl border-3 border-maroon bg-cream px-8 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-maroon"
+          className="block max-w-3xl rounded-xl border-3 border-maroon bg-cream px-14 py-7 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-maroon"
         >
           <h2 className="mb-4 flex flex-wrap items-baseline gap-3 text-2xl font-semibold">
             Your Current Pantry List
