@@ -153,6 +153,109 @@ app.get('/api/users/:username/preferences', (req, res) => {
   );
 });
 
+// ==================== FAVORITES ====================
+// Helper to safely parse the JSON array from SQLite
+function parseFavorites(raw) {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+// GET /api/users/:username/favorites -> returns saved favorite recipes
+app.get("/api/users/:username/favorites", (req, res) => {
+  const { username } = req.params;
+  db.get(
+    "SELECT favorites FROM users WHERE username = ?",
+    [username],
+    (err, row) => {
+      if (err) return res.status(500).json({ error: err.message });
+      if (!row) return res.status(404).json({ error: "User not found" });
+      res.json(parseFavorites(row.favorites));
+    }
+  );
+});
+
+// POST /api/users/:username/favorites -> adds a recipe (avoids duplicates)
+app.post("/api/users/:username/favorites", (req, res) => {
+  const { username } = req.params;
+  const { id, title, sourceUrl, image } = req.body;
+
+  if (!sourceUrl && !id) {
+    return res.status(400).json({ error: "Recipe id or sourceUrl is required" });
+  }
+
+  db.get(
+    "SELECT favorites FROM users WHERE username = ?",
+    [username],
+    (err, row) => {
+      if (err) return res.status(500).json({ error: err.message });
+      if (!row) return res.status(404).json({ error: "User not found" });
+
+      const current = parseFavorites(row.favorites);
+      const exists = current.some(
+        (item) =>
+          (id && String(item.id) === String(id)) ||
+          (sourceUrl && item.sourceUrl === sourceUrl)
+      );
+
+      if (exists) {
+        return res.status(200).json(current);
+      }
+
+      const updated = [
+        ...current,
+        {
+          id: id ?? Date.now(),
+          title: title || "Saved Recipe",
+          sourceUrl: sourceUrl || "",
+          image: image || "",
+          savedAt: new Date().toISOString(),
+        },
+      ];
+
+      db.run(
+        "UPDATE users SET favorites = ? WHERE username = ?",
+        [JSON.stringify(updated), username],
+        function (updateErr) {
+          if (updateErr) return res.status(500).json({ error: updateErr.message });
+          res.status(201).json(updated);
+        }
+      );
+    }
+  );
+});
+
+// DELETE /api/users/:username/favorites/:recipeId -> unstars a recipe
+app.delete("/api/users/:username/favorites/:recipeId", (req, res) => {
+  const { username, recipeId } = req.params;
+
+  db.get(
+    "SELECT favorites FROM users WHERE username = ?",
+    [username],
+    (err, row) => {
+      if (err) return res.status(500).json({ error: err.message });
+      if (!row) return res.status(404).json({ error: "User not found" });
+
+      const current = parseFavorites(row.favorites);
+      const updated = current.filter(
+        (item) => String(item.id) !== String(recipeId)
+      );
+
+      db.run(
+        "UPDATE users SET favorites = ? WHERE username = ?",
+        [JSON.stringify(updated), username],
+        function (updateErr) {
+          if (updateErr) return res.status(500).json({ error: updateErr.message });
+          res.json(updated);
+        }
+      );
+    }
+  );
+});
+
 // ==================== PRODUCTS & SHELF LIFE CALCULATOR ====================
 
 app.get('/api/products/search', (req, res) => {
