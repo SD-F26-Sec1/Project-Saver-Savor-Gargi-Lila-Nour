@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, FormEvent } from "react";
+import React, { useEffect, useState, useCallback, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import iconMeaning from "../../../documents/iconList.png";
 import bloom from "../../../icons/bloomCream.png";
@@ -26,8 +26,19 @@ interface PantryPageProps {
   onBack?: () => void;
 }
 
-interface ProductSearchRow {
+interface ProductSearchItem {
   name?: string;
+}
+
+interface ProductSearchResponse {
+  results?: ProductSearchItem[];
+}
+
+interface ShelfLifeInfo {
+  minDays: number | null;
+  maxDays: number | null;
+  unit?: string;
+  tips?: string | null;
 }
 
 interface PantryItem {
@@ -36,8 +47,80 @@ interface PantryItem {
   storage: StorageLocation | string;
   addedOn: string;
   daysElapsed?: number;
-  shelfLife?: number | string | null;
+  shelfLife?: ShelfLifeInfo | number | string | null;
   status?: string;
+}
+
+function getShelfLifeObject(shelfLife: PantryItem["shelfLife"]): ShelfLifeInfo | null {
+  if (shelfLife && typeof shelfLife === "object") {
+    return shelfLife;
+  }
+  return null;
+}
+
+function getRemainingDays(item: PantryItem): number | null {
+  const info = getShelfLifeObject(item.shelfLife);
+  if (
+    info &&
+    typeof info.maxDays === "number" &&
+    typeof item.daysElapsed === "number"
+  ) {
+    return info.maxDays - item.daysElapsed;
+  }
+  return null;
+}
+
+function getFreshnessVisual(item: PantryItem) {
+  const daysLeft = getRemainingDays(item);
+  const status = (item.status || "").toLowerCase();
+
+  if (
+    status.includes("past") ||
+    status.includes("expired") ||
+    status.includes("wilt") ||
+    (daysLeft !== null && daysLeft <= 2)
+  ) {
+    return {
+      icon: wilt,
+      alt: "Past window or expiring soon icon",
+      badgeClass: "bg-maroon text-cream",
+    };
+  }
+
+  if (
+    status.includes("use soon") ||
+    status.includes("bud") ||
+    (daysLeft !== null && daysLeft <= 5)
+  ) {
+    return {
+      icon: bud,
+      alt: "Use soon icon",
+      badgeClass: "bg-olive text-cream",
+    };
+  }
+
+  return {
+    icon: bloom,
+    alt: "Fresh pantry icon",
+    badgeClass: "bg-mist text-ink",
+  };
+}
+
+function formatPantryBadgeLabel(item: PantryItem): string {
+  const daysLeft = getRemainingDays(item);
+  if (daysLeft !== null) {
+    if (daysLeft < 0) {
+      const overdue = Math.abs(daysLeft);
+      return `${item.name}: ${overdue} ${overdue === 1 ? "day" : "days"} past window`;
+    }
+    return `${item.name}: ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+  }
+
+  if (item.status && item.status !== "Unknown") {
+    return `${item.name}: ${item.status}`;
+  }
+
+  return `${item.name} (${item.storage})`;
 }
 
 export default function PantryPage({ onBack }: PantryPageProps) {
@@ -47,12 +130,32 @@ export default function PantryPage({ onBack }: PantryPageProps) {
   const [item, setItem] = useState<string>("");
   const [storage, setStorage] = useState<StorageLocation>("pantry");
   const [addedOn, setAddedOn] = useState<string>("");
+  const [pantryItems, setPantryItems] = useState<PantryItem[]>([]);
+  const [loadingPantry, setLoadingPantry] = useState<boolean>(false);
   const [added, setAdded] = useState<PantryItem[]>([]);
   const [error, setError] = useState<string>("");
   const [saving, setSaving] = useState<boolean>(false);
 
   useEffect(() => {
     setAddedOn(new Date().toISOString().slice(0, 10));
+  }, []);
+
+const fetchPantry = useCallback(async (user: string) => {
+    setLoadingPantry(true);
+    try {
+      const res = await fetch(
+        `${DB_API_BASE}/api/users/${encodeURIComponent(user)}/pantry`
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.items)) {
+        setPantryItems(data.items);
+      }
+    } catch {
+      // Keep existing state if server isn't reachable
+    } finally {
+      setLoadingPantry(false);
+    }
   }, []);
 
   // Load logged-in user from localStorage
@@ -69,12 +172,13 @@ export default function PantryPage({ onBack }: PantryPageProps) {
         return;
       }
       setUsername(parsed.username);
+      fetchPantry(parsed.username);
     } catch {
       router.push("/login");
     }
-  }, [router]);
+  }, [router, fetchPantry]);
 
-  // Uses the search feature from database.js
+  // Uses the search feature from server.js
   useEffect(() => {
     const q = item.trim();
     if (!q) {
@@ -87,12 +191,15 @@ export default function PantryPage({ onBack }: PantryPageProps) {
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : []))
-      .then((rows: ProductSearchRow[]) => {
-        const list = Array.isArray(rows)
-          ? rows
-              .map((r) => r.name)
-              .filter((name): name is string => Boolean(name))
+      .then((data: ProductSearchResponse | ProductSearchItem[]) => {
+        const rows = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.results)
+          ? data.results
           : [];
+        const list = rows
+            .map((r) => r.name)
+            .filter((name): name is string => Boolean(name));
         setNames([...new Set(list)].slice(0, 8));
       })
       .catch(() => {
@@ -138,6 +245,9 @@ export default function PantryPage({ onBack }: PantryPageProps) {
 
       setAdded((prev) => [...prev, savedItem]);
       setItem("");
+
+      // Refresh full pantry list so shelfLife, daysElapsed, and status are calculated
+      await fetchPantry(username);
     } catch {
       setError("Couldn't save that item. Is the database server running?");
     } finally {
@@ -221,19 +331,6 @@ export default function PantryPage({ onBack }: PantryPageProps) {
                   {added.map((a, idx) => (
                     <li key={a.id ?? `${a.name}-${a.addedOn}-${idx}`}>
                       <strong>{a.name}</strong> ({a.storage}, added {a.addedOn})
-                      {a.shelfLife !== undefined && a.shelfLife !== null
-                        ? ` — Shelf life: ${a.shelfLife}`
-                        : ""}
-                      {a.daysElapsed !== undefined
-                        ? ` (${a.daysElapsed}d elapsed`
-                        : ""}
-                      {a.status
-                        ? `${a.daysElapsed !== undefined ? ", " : " ("}${
-                            a.status
-                          })`
-                        : a.daysElapsed !== undefined
-                        ? ")"
-                        : ""}
                     </li>
                   ))}
                 </ul>
@@ -264,27 +361,39 @@ export default function PantryPage({ onBack }: PantryPageProps) {
               </span>
             </h2>
 
+            {loadingPantry ? (
+              <p className="text-base text-grey">Loading pantry...</p>
+            ) : pantryItems.length === 0 ? (
+              <p className="text-base text-grey">
+                No pantry items yet. Add an ingredient on the left to calculate its shelf life.
+              </p>
+            ) : (
             <ul className="flex flex-wrap gap-x-9 gap-y-6">
-              {SAMPLE_PANTRY.map((item) => (
-                <li key={item.id} className="flex items-center gap-2">
+              {pantryItems.map((pantryItem) => {
+                const visual = getFreshnessVisual(pantryItem);
+                return (
+                <li key={pantryItem.id} className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-maroon bg-olive text-xs"
                   >
                     <Image
-                      src={bloom}
-                      alt="Legend explaining the pantry icons"
+                      src={visual.icon}
+                      alt={visual.alt}
                       className="h-auto w-full rounded-lg"
                     />
                   </span>
+                  tip={getShelfLifeObject(pantryItem.shelfLife)?.tips || undefined}
                   <span className="rounded-[10px] border border-maroon bg-mist px-3 py-2 text-sm">
                     {" "}
                     {/* change bg mist for shelf life function */}
-                    {item.name}: {item.days} days
+                    {formatPantryBadgeLabel(pantryItem)}
                   </span>
                 </li>
-              ))}
+              );
+              })}
             </ul>
+            )}
           </div>
         </div>
       </div>

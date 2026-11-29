@@ -21,7 +21,159 @@ const SAMPLE_PANTRY = [
   { id: 3, name: "Cucumber", days: 10 },
 ];
 
+const DB_API_BASE =
+  process.env.NEXT_PUBLIC_DB_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:4000";
+
+interface ShelfLifeInfo {
+  minDays: number | null;
+  maxDays: number | null;
+  unit?: string;
+  tips?: string | null;
+}
+
+interface PantryItem {
+  id: number | string;
+  name: string;
+  storage?: string;
+  addedOn?: string;
+  daysElapsed?: number | null;
+  daysRemaining?: number | null;
+  shelfLife?: ShelfLifeInfo | null;
+  status?: string;
+}
+
+interface FavoriteRecipe {
+  id: number | string;
+  title?: string;
+  sourceUrl?: string;
+  image?: string;
+}
+
+function getRemainingDays(item: PantryItem): number | null {
+  if (typeof item.daysRemaining === "number") {
+    return item.daysRemaining;
+  }
+  if (
+    item.shelfLife &&
+    typeof item.shelfLife.maxDays === "number" &&
+    typeof item.daysElapsed === "number"
+  ) {
+    return item.shelfLife.maxDays - item.daysElapsed;
+  }
+  return null;
+}
+
+function getFreshnessVisual(item: PantryItem) {
+  const daysLeft = getRemainingDays(item);
+  const status = (item.status || "").toLowerCase();
+
+  if (
+    status.includes("past") ||
+    status.includes("expired") ||
+    status.includes("wilt") ||
+    (daysLeft !== null && daysLeft <= 2)
+  ) {
+    return {
+      icon: wilt,
+      alt: "Past window or expiring soon icon",
+      badgeClass: "bg-maroon text-cream",
+    };
+  }
+
+  if (
+    status.includes("use soon") ||
+    status.includes("bud") ||
+    (daysLeft !== null && daysLeft <= 5)
+  ) {
+    return {
+      icon: bud,
+      alt: "Use soon icon",
+      badgeClass: "bg-olive text-cream",
+    };
+  }
+
+  return {
+    icon: bloom,
+    alt: "Fresh pantry icon",
+    badgeClass: "bg-mist text-ink",
+  };
+}
+
+function formatPantryLabel(item: PantryItem): string {
+  const daysLeft = getRemainingDays(item);
+  if (daysLeft !== null) {
+    if (daysLeft < 0) {
+      const overdue = Math.abs(daysLeft);
+      return `${item.name}: ${overdue} ${overdue === 1 ? "day" : "days"} past window`;
+    }
+    return `${item.name}: ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`;
+  }
+
+  if (item.status && item.status !== "Unknown") {
+    return `${item.name}: ${item.status}`;
+  }
+
+  return item.name;
+}
+
 export default function Dashboard(){
+  const [pantryItems, setPantryItems] = useState<PantryItem[]>([]);
+  const [favorites, setFavorites] = useState<FavoriteRecipe[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let username: string | null = null;
+    try {
+      const raw = localStorage.getItem("savorSaverUser");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { username?: string };
+        username = parsed?.username || null;
+      }
+    } catch {
+      username = null;
+    }
+
+    if (!username) {
+      setLoading(false);
+      return;
+    }
+
+    const encodedUser = encodeURIComponent(username);
+
+    async function loadDashboard() {
+      try {
+        const [pantryRes, favRes] = await Promise.all([
+          fetch(`${DB_API_BASE}/api/users/${encodedUser}/pantry`),
+          fetch(`${DB_API_BASE}/api/users/${encodedUser}/favorites`),
+        ]);
+
+        if (pantryRes.ok) {
+          const pantryData = await pantryRes.json();
+          if (Array.isArray(pantryData.items)) {
+            setPantryItems(pantryData.items);
+          }
+        }
+
+        if (favRes.ok) {
+          const favData = await favRes.json();
+          if (Array.isArray(favData)) {
+            setFavorites(favData);
+          } else if (Array.isArray(favData?.favorites)) {
+            setFavorites(favData.favorites);
+          }
+        }
+      } catch {
+        // Keep empty arrays if backend is offline
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadDashboard();
+  }, []);
+
   return (
     <div className="min-h-screen bg-cream text-ink">
       <h1 className="font-display px-14 py-7 leading-none text-5xl text-olive sm:text-6xl">
@@ -69,25 +221,37 @@ export default function Dashboard(){
             </span>
           </h2>
 
+          {loading ? (
+            <p className="text-base text-grey">Loading pantry...</p>
+          ) : pantryItems.length === 0 ? (
+            <p className="text-base text-grey">
+              No items in your pantry yet — click to add ingredients.
+            </p>
+          ) : (
           <ul className="flex flex-wrap gap-x-9 gap-y-6">
-            {SAMPLE_PANTRY.map((item) => (
+            {pantryItems.map((item) => {
+              const visual = getFreshnessVisual(item);
+              return (
               <li key={item.id} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-maroon bg-olive text-xs"
                 >
                   <Image
-                    src={bloom}
-                    alt="Legend explaining the pantry icons"
+                    src={visual.icon}
+                    alt={visual.alt}
                     className="h-auto w-full rounded-lg"
                   />
                 </span>
+                tip={item.shelfLife?.tips || undefined}
                 <span className="rounded-[10px] border border-maroon bg-mist px-3 py-2 text-sm"> {/* change bg mist for shelf life function */}
-                  {item.name}: {item.days} days
+                  {formatPantryLabel(item)}
                 </span>
               </li>
-            ))}
+            );
+           })}
           </ul>
+          )}
         </Link>
 
         {/* Favorites (whole card is a link) */}
@@ -101,6 +265,18 @@ export default function Dashboard(){
               Heart a recipe to save it here
             </span>
           </h2>
+          {favorites.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-3">
+              {favorites.slice(0, 4).map((fav) => (
+                <li
+                  key={fav.id}
+                  className="rounded-[10px] border border-maroon bg-mist px-3 py-1.5 text-sm"
+                >
+                  {fav.title || "Saved Recipe"}
+                </li>
+              ))}
+            </ul>
+          )}
         </Link>
       </div>
     </div>
