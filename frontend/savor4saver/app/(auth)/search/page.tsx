@@ -5,6 +5,20 @@ import { useRouter } from "next/navigation";
 
 const API_KEY = process.env.NEXT_PUBLIC_SPOONACULAR_KEY || process.env.REACT_APP_SPOONACULAR_KEY || "";
 
+const FAVORITES_API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+//this gets the logged in username from login
+function getUsername() {
+  const saved = localStorage.getItem("savorSaverUser");
+  if (!saved) return "";
+  try {
+    const parsed = JSON.parse(saved);
+    return parsed.username || parsed.user?.username || "";
+  } catch {
+    return saved;
+  }
+}
+
 // Filter options matching Spoonacular parameters
 const MEAL_TYPES = [
   "main course",
@@ -92,6 +106,9 @@ export default function SearchBarPage({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
+  //this remembers which recipes were favorited
+  const [favorites, setFavorites] = useState<(number | string)[]>([]);
+
   // Load ingredient autocomplete names from public/foodkeeper_products.csv
   useEffect(() => {
     fetch("/foodkeeper_products.csv")
@@ -175,6 +192,24 @@ export default function SearchBarPage({
     }
   };
 
+  //this saves a recipe to the user's favorites
+  const addFavorite = async (r: Recipe) => {
+    const user = getUsername();
+    if (!user) return alert("Log in to save favorites");
+
+    const res = await fetch(`${FAVORITES_API}/api/users/${encodeURIComponent(user)}/favorites`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: r.id,
+        title: r.title,
+        image: r.image,
+        sourceUrl: r.sourceUrl || r.spoonacularSourceUrl,
+      }),
+    });
+    if (res.ok) setFavorites([...favorites, r.id]);
+  };
+
   const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
       setOpen(false);
@@ -234,21 +269,27 @@ export default function SearchBarPage({
           <p>No recipes found for &ldquo;{text}&rdquo;. Try adjusting your filters.</p>
         ) : (
           <div>
-            {recipes.slice(0, count).map((r) => (
-              <a
-                key={r.id}
-                href={r.sourceUrl || r.spoonacularSourceUrl || "#"}
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  display: "block",
-                  color: "inherit",
-                  textDecoration: "none",
-                }}
-              >
-                <h3>{r.title}</h3>
-                {r.image && <img src={r.image} width="150" alt={r.title} />}
-              </a>
+                        {recipes.slice(0, count).map((r) => (
+              <div key={r.id}>
+                <a
+                  href={r.sourceUrl || r.spoonacularSourceUrl || "#"}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "block",
+                    color: "inherit",
+                    textDecoration: "none",
+                  }}
+                >
+                  <h3>{r.title}</h3>
+                  {r.image && <img src={r.image} width="150" alt={r.title} />}
+                </a>
+
+                {/* this hearts the recipe without opening the link */}
+                <button type="button" onClick={() => addFavorite(r)}>
+                  {favorites.includes(r.id) ? "♥ Saved" : "Add to Favorite"}
+                </button>
+              </div>
             ))}
 
             {count < recipes.length && (
