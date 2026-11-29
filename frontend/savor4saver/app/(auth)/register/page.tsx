@@ -8,7 +8,7 @@ import right from "../../../background/registerBG.png";
 import left from "../../../background/registerBG2.png";
 
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function RegisterPage() {
 
@@ -53,7 +53,7 @@ export default function RegisterPage() {
         );
       }
 
-      router.push("/login");
+      router.push("/quiz");
       router.refresh();
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
