@@ -15,7 +15,7 @@ const navIcons = [
     {label: "Dashboard", href: "/dashboard", icon: dashboardIcon},
     {label: "Pantry", href: "/pantry", icon: pantryIcon},
     {label: "Favorites", href: "/favorites", icon: favoritesIcon},
-    {label: "Search", href: "/search", icon: searchIcon},
+    {label: "Search", href: "/searchbar", icon: searchIcon},
     {label: "Preferences", href: "/quiz", icon: preferencesIcon},
 
 ]
