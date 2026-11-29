@@ -5,6 +5,7 @@
 /.pnp
 .pnp.js
 
+
 # testing
 /coverage
 
@@ -27,3 +28,5 @@ yarn-error.log*
 *.sqlite
 *.db
 *-journal
+
+.idea/

@@ -1,13 +1,19 @@
-import { useState, FormEvent } from "react";
+"use client"
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:3000";
+import loginBG from "../../../background/loginBG.png";
+import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface LoginProps {
-  onSuccess: () => void;
-  onGoToRegister: () => void;
+  onSuccess?: () => void;
+  onGoToRegister?: () => void;
 }
 
 export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +46,12 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
         );
       }
 
-      onSuccess();
+      if (onSuccess)
+      {onSuccess();
+      } else {
+              router.push("/dashboard");
+              router.refresh();
+              }
     } catch {
       setError("Could not reach the server. Check that the backend is running.");
       setLoading(false);
@@ -49,6 +60,7 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
 
   return (
     <main className="relative flex min-h-screen pb-4 items-center justify-center bg-cream text-ink">
+      
       <section className="z-10 flex w-full max-w-xl flex-col items-center gap-4 px-6 text-center">
         <h1 className="font-display text-5xl text-olive sm:text-6xl">
           savor&amp;saver
@@ -82,10 +94,15 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
             <p className="mt-2 text-base text-cream">
               Don&apos;t have an account?{" "}
               <a
-                href="#register"
+                href="/register"
                 onClick={(e) => {
                   e.preventDefault();
-                  onGoToRegister();
+                  if (onGoToRegister){
+                    onGoToRegister();
+                  }
+                  else{
+                      router.push("/register");
+                      }
                 }}
                 className="underline transition hover:opacity-80"
               >
@@ -95,6 +112,14 @@ export default function LoginPage({ onSuccess, onGoToRegister }: LoginProps) {
           </form>
         </div>
       </section>
+      <Image
+        src={loginBG}
+        alt=""
+        fill
+        priority
+        aria-hidden
+        className="pointer-events-none"
+      />
     </main>
   );
 }
