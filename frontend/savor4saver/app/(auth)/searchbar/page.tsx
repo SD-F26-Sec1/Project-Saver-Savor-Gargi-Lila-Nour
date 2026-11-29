@@ -3,7 +3,10 @@
 import React, { useEffect, useState, FormEvent, FocusEvent } from "react";
 import { useRouter } from "next/navigation";
 
-const API_KEY = process.env.NEXT_PUBLIC_SPOONACULAR_KEY || process.env.REACT_APP_SPOONACULAR_KEY || "";
+const API_KEY =
+  process.env.NEXT_PUBLIC_SPOONACULAR_KEY ||
+  process.env.REACT_APP_SPOONACULAR_KEY ||
+  "";
 
 // Filter options matching Spoonacular parameters
 const MEAL_TYPES = [
@@ -186,18 +189,21 @@ export default function SearchBarPage({
     group: FilterGroup,
     options: string[]
   ) => (
-    <fieldset className="filter-group">
-      <legend>{label}</legend>
+    <fieldset className="filter-group mt-4">
+      <legend className="mb-2 font-bold text-2xl text-maroon">{label}</legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
       {options.map((o) => (
-        <label key={o} className="filter-option">
+        <label key={o} className="inline-flex cursor-pointer items-center gap-2">
           <input
             type="checkbox"
+            className="h-4 w-4 accent-ink"
             checked={checked[group].includes(o)}
             onChange={() => toggle(group, o)}
           />{" "}
           {o}
         </label>
       ))}
+      </div>
     </fieldset>
   );
 
@@ -221,17 +227,17 @@ export default function SearchBarPage({
     return (
       <div className="search-results-page">
         <div className="results-header">
-          <button
-            type="button"
-            onClick={() => setStep("search")}
-          >
+          <button type="button" onClick={() => setStep("search")}>
             ← Back to search
           </button>
           <h2>Recipes with &ldquo;{text}&rdquo;</h2>
         </div>
 
         {recipes.length === 0 ? (
-          <p>No recipes found for &ldquo;{text}&rdquo;. Try adjusting your filters.</p>
+          <p>
+            No recipes found for &ldquo;{text}&rdquo;. Try adjusting your
+            filters.
+          </p>
         ) : (
           <div>
             {recipes.slice(0, count).map((r) => (
@@ -264,106 +270,107 @@ export default function SearchBarPage({
 
   // STEP 1: SEARCH & FILTERS VIEW
   return (
-    <div className="search">
-      <button
-        type="button"
-        onClick={() => (onBack ? onBack() : router.push("/dashboard"))}
-      >
-        ← Back to dashboard
-      </button>
-
-      <div
-        className={`search-box ${open ? "open" : ""}`}
-        onFocus={() => setOpen(true)}
-        onBlur={handleBlur}
-      >
-        <form
-          onSubmit={(e: FormEvent<HTMLFormElement>) => {
-            e.preventDefault();
-            runSearch(text);
-          }}
+    <div className="mb-5 min-h-screen bg-cream text-ink font-sans text-1xl px-14 py-7">
+      <h1 className="-mb-3 font-display leading-none text-5xl text-olive sm:text-6xl">
+        savor&amp;saver
+      </h1>
+      <div className="block bg-mist  rounded-[10px]  border-3 border-maroon bg-mist p-6 font-sans">
+        
+        <div
+          className={`search-box ${open ? "open" : ""}`}
+          onFocus={() => setOpen(true)}
+          onBlur={handleBlur}
         >
-          <input
-            className="search-input"
-            list="ingredients"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="find the recipe for your next meal"
-            aria-label="Search for a recipe by ingredient"
-          />
-          <datalist id="ingredients">
-            {names
-              .filter(
-                (n) => text && n.toLowerCase().startsWith(text.toLowerCase())
-              )
-              .slice(0, 8)
-              .map((n) => (
-                <option key={n} value={n} />
-              ))}
-          </datalist>
-          <button type="submit" disabled={loading}>
-            {loading ? "Searching..." : "Search"}
-          </button>
-        </form>
-
-        {error && <p role="alert" style={{ color: "red" }}>{error}</p>}
-
-        {open && (
-          <div className="search-panel">
+          <form
+            className="flex items-center gap-2 mb-3"
+            onSubmit={(e: FormEvent<HTMLFormElement>) => {
+              e.preventDefault();
+              runSearch(text);
+            }}
+          >
+            <input
+              className="flex w-full max-w-lg gap-2 p-2 search-input block bg-cream rounded-[10px] text-1xl border-3 border-grey"
+              list="ingredients"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Find the recipe for your next meal"
+              aria-label="Search for a recipe by ingredient"
+            />
+            <datalist id="ingredients">
+              {names
+                .filter(
+                  (n) => text && n.toLowerCase().startsWith(text.toLowerCase())
+                )
+                .slice(0, 8)
+                .map((n) => (
+                  <option key={n} value={n} />
+                ))}
+            </datalist>
             <button
-              type="button"
-              className="filter-toggle"
-              onClick={() => setShowFilters(!showFilters)}
+              type="submit"
+              disabled={loading}
+              className="rounded-[10px] bg-maroon px-6 py-2 text-center text-cream"
             >
-              ⏷ Filter your searches{" "}
-              <span>(Allergies, Dietary Restrictions)</span>
+              {loading ? "Searching..." : "Search"}
             </button>
+          </form>
 
-            {showFilters && (
-              <div className="filters">
-                <label className="filter-select">
-                  Meal type
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                  >
-                    {MEAL_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                    <option value="">any</option>
-                  </select>
-                </label>
-                <label className="filter-select">
-                  Cook time
-                  <select
-                    value={maxReadyTime}
-                    onChange={(e) => setMaxReadyTime(e.target.value)}
-                  >
-                    <option value="">any</option>
-                    <option value="15">15 min or less</option>
-                    <option value="30">30 min or less</option>
-                    <option value="60">1 hour or less</option>
-                  </select>
-                </label>
-                {checkboxGroup("Diet", "diet", DIETS)}
-                {checkboxGroup("Allergies", "intolerances", INTOLERANCES)}
-                {checkboxGroup("Cuisine", "cuisine", CUISINES)}
+          {error && (
+            <p role="alert" style={{ color: "red" }}>
+              {error}
+            </p>
+          )}
+
+          {open && (
+            <div className="search-panel">
+              <button
+                type="button"
+                className="filter-toggle text-maroon"
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                ⏷ <span className="font-bold text-2md">Filter your searches{" "}</span>
+                <span>(Allergies, Dietary Restrictions)</span>
+              </button>
+              <div className="mt-3 flex flex-col gap-4 block bg-cream  rounded-[10px]  border-3 border-maroon p-6 font-sans">
+              {showFilters && (
+                <div className="filters">
+                  <label className="filter-select">
+                    <span className = "font-bold">Meal type</span>
+                    <select
+                      value={type}
+                      onChange={(e) => setType(e.target.value)}
+                      className="ml-2 px-2 border-1 border-ink bg-mist rounded-[10px]"
+                    >
+                      {MEAL_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                      <option value="">any</option>
+                    </select>
+                  </label>
+                  <label className="filter-select">
+                    <span className = "ml-2 px-2 font-bold">Cook time</span>
+                    <select
+                      value={maxReadyTime}
+                      onChange={(e) => setMaxReadyTime(e.target.value)}
+                      className="ml-2 px-2 border-1 border-ink bg-mist rounded-[10px]"
+                    >
+                      <option value="">any</option>
+                      <option value="15">15 min or less</option>
+                      <option value="30">30 min or less</option>
+                      <option value="60">1 hour or less</option>
+                    </select>
+                  </label>
+                  {checkboxGroup("Dietary Restrictions", "diet", DIETS)}
+                  {checkboxGroup("Food Allergies", "intolerances", INTOLERANCES)}
+                  {checkboxGroup("Cuisine Preferences", "cuisine", CUISINES)}
+                </div>
+              )}
               </div>
-            )}
-
-            <section className="search-section">
-              <h3>Recommended searches</h3>
-              {chips(recommended)}
-            </section>
-
-            <section className="search-section">
-              <h3>Top searches</h3>
-              {chips(top)}
-            </section>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
