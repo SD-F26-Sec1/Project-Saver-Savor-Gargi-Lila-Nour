@@ -2,6 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 const nodemailer = require('nodemailer');
+const cron = require('node-cron');
 
 const PANTRY_API = 'http://localhost:4000';
 const DB_PATH = path.join(__dirname, '..', 'database', 'savor-saver-database.sqlite');
@@ -55,4 +56,12 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+if (process.argv.includes('--now')) {
+    main().catch(console.error);
+} else {
+    cron.schedule('0 9 * * *', () => {
+        console.log('spoiling notification job running at 9 AM');
+        main().catch(console.error);
+    });
+    console.log('Daily spoiling notification service starting');
+}
