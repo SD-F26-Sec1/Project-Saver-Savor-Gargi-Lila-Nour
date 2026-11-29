@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Katibeh, Hanken_Grotesk } from "next/font/google";
+import Navbar from "./(auth)/components/Navbar";
 
 import "./globals.css";
 
@@ -14,10 +15,14 @@ const hanken = Hanken_Grotesk({ //no weight bc we use multiple boldnesses for th
   variable: "--font-hanken-grotesk",
 });
 
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${katibeh.variable} ${hanken.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <Navbar/>
+        {children}
+      </body>
     </html>
   );
 }
