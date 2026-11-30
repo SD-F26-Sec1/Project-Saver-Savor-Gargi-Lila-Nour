@@ -6,7 +6,7 @@ import loginBG from "../background/homeDesign.png";
 
 export default function Home() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-cream text-ink">
+    <main className="relative text-sans flex min-h-screen items-center justify-center bg-cream text-ink">
       <Image
         src={loginBG}
         alt=""

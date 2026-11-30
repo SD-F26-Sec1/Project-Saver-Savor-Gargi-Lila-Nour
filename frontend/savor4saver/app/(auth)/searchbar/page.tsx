@@ -355,6 +355,7 @@ export default function SearchBarPage({
               className="rounded-[10px] bg-maroon px-6 py-2 text-center text-cream"
             >
               {loading ? "Searching..." : "Search"}
+              {/* on click go to part 2 results*/}
             </button>
           </form>
 
@@ -371,21 +372,21 @@ export default function SearchBarPage({
                 className="filter-toggle text-maroon"
                 onClick={() => setShowFilters(!showFilters)}
               >
-                ⏷{" "}
+                {showFilters ? "⏷" : "⏵"}{" "}
                 <span className="font-bold text-2md">
                   Filter your searches{" "}
                 </span>
                 <span>(Allergies, Dietary Restrictions)</span>
               </button>
-              <div className="mt-3 flex flex-col gap-4 block bg-cream  rounded-[10px]  border-3 border-maroon p-6 font-sans">
                 {showFilters && (
-                  <div className="filters">
+                  <div className="mt-3 flex flex-col gap- block bg-cream  rounded-[10px]  border-3 border-maroon p-6 font-sans">
+                    <div className="filters">
                     <label className="filter-select">
                       <span className="font-bold">Meal type</span>
                       <select
                         value={type}
                         onChange={(e) => setType(e.target.value)}
-                        className="ml-2 px-2 border-1 border-ink bg-mist rounded-[10px]"
+                        className="ml-2 py-2 pl-3 pr-8 border-1 border-ink bg-mist rounded-[10px]"
                       >
                         {MEAL_TYPES.map((t) => (
                           <option key={t} value={t}>
@@ -416,9 +417,10 @@ export default function SearchBarPage({
                     )}
                     {checkboxGroup("Cuisine Preferences", "cuisine", CUISINES)}
                   </div>
+                  </div>
+
                 )}
               </div>
-            </div>
           )}
         </div>
       </div>
