@@ -314,6 +314,7 @@ export default function SearchBarPage({
               className="rounded-[10px] bg-maroon px-6 py-2 text-center text-cream"
             >
               {loading ? "Searching..." : "Search"}
+              {/* on click go to part 2 results*/}
             </button>
           </form>
 
