@@ -174,9 +174,14 @@ export default function Dashboard(){
 
   const [tip, setTip] = useState('');
 
-  //this picks a random tip each time the dashboard isloaded
+  //this picks one tip per session  per login so it will be consistnet with the name
   useEffect(() => {
-    setTip(TIPS[Math.floor(Math.random() * TIPS.length)]);
+    let saved = sessionStorage.getItem('tipOfDay');
+    if (!saved) {
+      saved = TIPS[Math.floor(Math.random() * TIPS.length)];
+      sessionStorage.setItem('tipOfDay', saved);
+    }
+    setTip(saved);
   }, []);
 
   return (
