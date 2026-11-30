@@ -224,13 +224,23 @@ export default function SearchBarPage({
 
   // STEP 2: RESULTS VIEW
   if (step === "results") {
-    return (
-      <div className="search-results-page">
-        <div className="results-header">
-          <button type="button" onClick={() => setStep("search")}>
+      return (
+      <div className="mb-5 min-h-screen bg-cream text-ink font-sans text-1xl px-14 py-7">
+        <h1 className="-mb-3 font-display leading-none text-5xl text-olive sm:text-6xl">
+          savor&amp;saver
+        </h1>
+        <div className="block bg-mist rounded-[10px] border-3 border-maroon p-6 font-sans">
+                <div className="results-header mb-4 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setStep("search")}
+            className="rounded-[10px] bg-maroon px-6 py-2 text-center text-cream"
+          >
             ← Back to search
           </button>
-          <h2>Recipes with &ldquo;{text}&rdquo;</h2>
+          <h2 className="font-bold text-2xl text-maroon">
+            Recipes with &ldquo;{text}&rdquo;
+          </h2>
         </div>
 
         {recipes.length === 0 ? (
@@ -255,6 +265,7 @@ export default function SearchBarPage({
                 <h3>{r.title}</h3>
                 {r.image && <img src={r.image} width="150" alt={r.title} />}
               </a>
+
             ))}
 
             {count < recipes.length && (
@@ -265,7 +276,9 @@ export default function SearchBarPage({
           </div>
         )}
       </div>
+    </div>
     );
+    
   }
 
   // STEP 1: SEARCH & FILTERS VIEW
