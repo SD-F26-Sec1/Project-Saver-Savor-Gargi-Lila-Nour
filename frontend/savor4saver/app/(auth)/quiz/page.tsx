@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 type QuestionKey = 'intolerances' | 'diet' | 'cuisine';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const DB_API_BASE = process.env.NEXT_PUBLIC_DB_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 //the quiz questions each one sets a spoonacular filter
 const QUESTIONS: { key: QuestionKey; question: string; options: string[] }[] = [
@@ -17,15 +17,15 @@ const QUESTIONS: { key: QuestionKey; question: string; options: string[] }[] = [
     options: ['american', 'italian', 'mexican', 'chinese', 'indian', 'japanese', 'thai', 'mediterranean', 'middle eastern'] },
 ];
 
-function getUsername(): string {
-  if (typeof window === 'undefined') return 'demo';
+function getUsername(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem('savorSaverUser');
-    if (!raw) return 'demo';
+    if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed?.username || 'demo';
+    return parsed?.username || parsed?.user?.username || null;
   } catch {
-    return 'demo';
+    return null;
   }
 }
 
@@ -50,9 +50,15 @@ export default function QuizPage() {
       setStatusMessage(null);
 
       const username = getUsername();
+      if (!username) {
+      setError('No logged-in user found. Please log in first.');
+      setSaving(false);
+      router.push('/login');
+      return;
+    }
 
       try {
-        const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/preferences`, {
+        const res = await fetch(`${DB_API_BASE}/api/users/${encodeURIComponent(username)}/preferences`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dietary_preferences: answers }),
