@@ -4,12 +4,17 @@ import { useEffect, useState } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
+
+  
 type Favorite = {
   id: number | string;
   title: string;
   sourceUrl: string;
   image: string;
 };
+const FAVORITE_SAMPLE= [
+    { id: 1, title: "chicken salad", sourceUrl: "jkdfhehfofhe", image: "dfeorf"}
+  ];
 
 //getss the logged in username from login
 function getUsername() {
@@ -56,13 +61,15 @@ export default function FavoritesPage() {
   }, []);
 
   return (
-    <main>
-      <a href="/dashboard">← Back to dashboard</a>
-      <h1>Recipe Favorites</h1>
-      {!username && <p>Log in to see your favorites.</p>}
-
+    <div className="min-h-screen bg-cream text-ink mb-5 font-sans text-1xl px-14 py-7">
+      <h1 className="-mb-3 font-display leading-none text-5xl text-olive sm:text-6xl">
+        savor&amp;saver
+      </h1>
+        <h1 className ="text-maroon font-bold text-2xl font-sans">Recipe Favorites</h1>
+        {!username && <p>Log in to see your favorites.</p>}
       <ul>
-        {favorites.map((recipe) => (
+        {/*sample*/}
+        {favorites.map((recipe) => ( 
           <li key={recipe.id}>
             <a
               href={recipe.sourceUrl}
@@ -74,6 +81,6 @@ export default function FavoritesPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }
