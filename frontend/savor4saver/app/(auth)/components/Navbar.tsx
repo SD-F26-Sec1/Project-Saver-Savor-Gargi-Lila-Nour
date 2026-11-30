@@ -27,7 +27,7 @@ export default function Navbar() {
 
     if (hiddenNav.includes(pathname)) return null;
     return(
-        <nav className="bg-olive border-b-4 border-brown px-30 py-3">
+        <nav className="relative z-50 bg-olive border-b-4 border-brown px-30 py-3">
             <ul className="flex flex-row items-center justify-between gap-2 text-2xl font-bold text-cream list-none m-0 p-0">
                 {navIcons.map(({ label, href, icon }) => (  
                     <li key={href}>

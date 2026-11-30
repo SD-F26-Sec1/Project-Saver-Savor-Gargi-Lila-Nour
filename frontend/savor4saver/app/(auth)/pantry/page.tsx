@@ -83,7 +83,7 @@ function getFreshnessVisual(item: PantryItem) {
     return {
       icon: wilt,
       alt: "Past window or expiring soon icon",
-      badgeClass: "bg-maroon text-cream",
+      badgeClass: "bg-brown text-cream",
     };
   }
 
@@ -315,7 +315,7 @@ const fetchPantry = useCallback(async (user: string) => {
                 </select>
               </label>
               <label className="flex items-center gap-4">
-                Date added
+                Date bought
                 <input
                   className="block bg-mist rounded-[10px] border-maroon border-3 px-3 py-2"
                   type="date"
@@ -385,7 +385,7 @@ const fetchPantry = useCallback(async (user: string) => {
                 <li key={pantryItem.id} className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-maroon bg-olive text-xs"
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-maroon text-xs ${visual.badgeClass}`}
                   >
                     <Image
                       src={visual.icon}
@@ -393,10 +393,10 @@ const fetchPantry = useCallback(async (user: string) => {
                       className="h-auto w-full rounded-lg"
                     />
                   </span>
-                  tip={getShelfLifeObject(pantryItem.shelfLife)?.tips || undefined}
-                  <span className="rounded-[10px] border border-maroon bg-mist px-3 py-2 text-sm">
-                    {" "}
-                    {/* change bg mist for shelf life function */}
+                  <span 
+                    title={getShelfLifeObject(pantryItem.shelfLife)?.tips || undefined}
+                    className={`rounded-[10px] border border-maroon px-3 py-2 text-sm ${visual.badgeClass}`}
+                  >
                     {formatPantryBadgeLabel(pantryItem)}
                   </span>
                   <button

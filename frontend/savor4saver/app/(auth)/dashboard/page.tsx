@@ -9,6 +9,7 @@ import iconMeaning from "../../../documents/iconList.png";
 import bloom from "../../../icons/bloomCream.png";
 import bud from "../../../icons/budCream.png";
 import wilt from "../../../icons/wiltedCream.png";
+import dashboardBG from "../../../background/dashboardBG.png"
 import { TIPS } from '../../tips';
 
 
@@ -189,7 +190,7 @@ export default function Dashboard(){
       <h1 className="font-display px-14 py-7 leading-none text-5xl text-olive sm:text-6xl">
         savor&amp;saver
       </h1>
-      <header className="-mt-9 flex flex-col gap-4 px-14 pb-3 md:flex-row md:items-start md:gap-4">
+      <header className="relative z-20 -mt-9 flex flex-col gap-4 px-14 pb-3 md:flex-row md:items-start md:gap-4">
         <Link
           href="/searchbar"
           className="block w-full rounded-[10px] border-3 border-maroon bg-mist py-5 pl-6 pr-4 font-sans text-2xl text-grey md:w-[55%] md:shrink-0"
@@ -205,19 +206,19 @@ export default function Dashboard(){
       <div className="mx-14 flex min-h-[480px] flex-col gap-12 rounded-[10px] border-3 border-olive bg-brown px-4 py-8 md:px-10 md:py-12">
         <Link
           href="/pantry"
-          className="block max-w-3xl rounded-xl border-3 border-maroon bg-cream px-14 py-7 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-maroon"
+          className="relative z-20 block max-w-3xl rounded-xl border-3 border-maroon bg-cream px-14 py-7 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-maroon"
         >
           <h2 className="mb-4 flex flex-wrap items-baseline gap-3 text-2xl font-semibold">
             Your Current Pantry List
             <span
               tabIndex={0}
-              className="group relative cursor-help text-base font-normal text-maroon underline"
+              className="group relative z-30 cursor-help text-base font-normal text-maroon underline"
             >
               What do the icons mean?
 
               {/*icon list meaning*/}
               <span
-                className="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-150 rounded-xl bg-white p-2 opacity-0 shadow-lg transition
+                className="pointer-events-none invisible absolute left-0 top-full z-50 mt-2 w-150 rounded-xl bg-white p-2 opacity-0 shadow-lg transition
                           group-hover:visible group-hover:opacity-100
                           group-focus:visible group-focus:opacity-100"
               >
@@ -237,7 +238,7 @@ export default function Dashboard(){
               No items in your pantry yet — click to add ingredients.
             </p>
           ) : (
-          <ul className="flex flex-wrap gap-x-9 gap-y-6">
+          <ul className="relative z-20 flex flex-wrap gap-x-9 gap-y-6">
             {pantryItems.map((item) => {
               const visual = getFreshnessVisual(item);
               return (
@@ -266,7 +267,7 @@ export default function Dashboard(){
         {/* Favorites (whole card is a link) */}
         <Link
           href="/favorites"
-          className="flex min-h-[8rem] max-w-3xl items-center rounded-xl border-3 border-maroon bg-cream px-8 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink]"
+          className="relative z-15 flex min-h-[8rem] max-w-3xl items-center rounded-xl border-3 border-maroon bg-cream px-8 pb-6 pt-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink]"
         >
           <h2 className="flex flex-wrap items-baseline items-center gap-3 text-2xl font-semibold">
             Your favorite recipes
@@ -287,6 +288,15 @@ export default function Dashboard(){
             </ul>
           )}
         </Link>
+      </div>
+      <div className="pointer-events-none absolute inset-y-15 left-210 right-0 z-10 w-1/2 scale-105">
+        <Image
+          src={dashboardBG}
+          alt=""
+          priority
+          aria-hidden
+          className="object-contain object-right"
+        />
       </div>
     </div>
   );
