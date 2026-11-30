@@ -6,48 +6,6 @@ savor&saver is a web-based application that turns the ingredients you already ha
 
 This project requires various resources in different areas. Software development requires, React, Node.js, a text editor and Git. For the information about recipes, the program requires an API from Spoonacular, which allows for 50 API points per day, approximately 50 calls per day. For a group development, the next tier may be necessary. The next tier offers 1,500 API points a day and services 5 requests per second, which may be more realistic for group development. This tier is $29 per month and can be split across group members for 4 weeks of use if necessary.
 
-# Build Instructions for Website Portion
-
-## Getting Started with Create React App
-
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
 
 # Build Instructions for Backend & Search API Setup
 
@@ -57,7 +15,21 @@ You don't have to ever use `eject`. The curated feature set is suitable for smal
 2. Install dependencies:
    ```bash
    npm install express sqlite3 csv-parser bcrypt cors
+   ```
 
+3. Create a `.env` file in the project root (copy `.env.example`):
+   ```
+   EMAIL_USER=saversavor.app@gmail.com
+   EMAIL_PASS=your-16-char-gmail-app-password
+   ```
+   `EMAIL_PASS` is a Gmail Password.
+
+4. Create `frontend/savor4saver/.env.local`:
+   ```
+   NEXT_PUBLIC_API_URL=http://localhost:4000
+   NEXT_PUBLIC_SPOONACULAR_KEY=spoonacular-api-key
+   ```
+   
 **Running the Application: Open 2 terminal tabs
 
 Terminal 1 (Backend API & SQLite):
@@ -72,6 +44,8 @@ Run from ./frontend/savor4saver:
 
     cd ./frontend/savor4saver
     npm run dev -- -p 3001
+
+**Spoilage email notifications:** in another terminal, run `node notifications/notifs.js` from the project root (requires `.env` including both `EMAIL_USER` and `EMAIL_PASS`).
 
 ## Navigating Website (Run Instructions -> How users can use the product)
 
