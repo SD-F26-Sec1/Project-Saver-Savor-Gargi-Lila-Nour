@@ -489,6 +489,21 @@ app.get('/api/users/:username/pantry', (req, res) => {
   });
 });
 
+///api/users/:username/pantry/:itemId this removes one pantry item
+app.delete('/api/users/:username/pantry/:itemId', (req, res) => {
+  const { username, itemId } = req.params;
+  db.run(
+    `DELETE FROM pantry_items
+     WHERE id = ? AND user_id = (SELECT id FROM users WHERE username = ?)`,
+    [itemId, username],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      if (this.changes === 0) return res.status(404).json({ error: 'Item not found' });
+      res.json({ removed: Number(itemId) });
+    }
+  );
+});
+
 // ==================== START SERVER ====================
 
 initializeDatabase(() => {

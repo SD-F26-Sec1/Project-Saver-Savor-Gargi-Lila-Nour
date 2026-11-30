@@ -55,10 +55,18 @@ export default function FavoritesPage() {
         console.error("Failled to load favorites", err);
         setFavorites([]);
       }
-      loadFavorites();
-      return () => controller.abort();
     }
+    loadFavorites();
+    return () => controller.abort();
   }, []);
+
+    //this removes a recipe from favorites and updates the list
+  const removeFavorite = async (id: number | string) => {
+    const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/favorites/${id}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) setFavorites(await res.json());
+  };
 
   return (
     <div className="min-h-screen bg-cream text-ink mb-5 font-sans text-1xl px-14 py-7">
@@ -78,6 +86,12 @@ export default function FavoritesPage() {
             >
               {recipe.title}
             </a>
+            <button
+              onClick={() => removeFavorite(recipe.id)}
+              className="ml-4 rounded bg-maroon px-4 py-2 text-cream hover:bg-olive"
+            >
+              Remove
+            </button>
           </li>
         ))}
       </ul>

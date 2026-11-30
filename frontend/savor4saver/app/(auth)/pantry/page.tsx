@@ -255,6 +255,16 @@ const fetchPantry = useCallback(async (user: string) => {
     }
   };
 
+  //this removes one item from the pantry and updates the ingreident list
+  const removeItem = async (id: number | string) => {
+    if (!username) return;
+    const res = await fetch(
+      `${DB_API_BASE}/api/users/${encodeURIComponent(username)}/pantry/${id}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) setPantryItems((prev) => prev.filter((p) => p.id !== id));
+  };
+
   return (
     <div className="min-h-screen bg-cream text-ink mb-5 font-sans text-1xl px-14 py-7">
       <h1 className="-mb-3 font-display leading-none text-5xl text-olive sm:text-6xl">
@@ -389,6 +399,13 @@ const fetchPantry = useCallback(async (user: string) => {
                     {/* change bg mist for shelf life function */}
                     {formatPantryBadgeLabel(pantryItem)}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(pantryItem.id)}
+                    className="rounded-[10px] bg-maroon px-3 py-1 text-sm text-cream"
+                  >
+                    Remove
+                  </button>
                 </li>
               );
               })}

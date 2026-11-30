@@ -9,9 +9,7 @@ import iconMeaning from "../../../documents/iconList.png";
 import bloom from "../../../icons/bloomCream.png";
 import bud from "../../../icons/budCream.png";
 import wilt from "../../../icons/wiltedCream.png";
-
-
-
+import { TIPS } from '../../tips';
 
 
 
@@ -174,6 +172,18 @@ export default function Dashboard(){
     loadDashboard();
   }, []);
 
+  const [tip, setTip] = useState('');
+
+  //this picks one tip per session  per login so it will be consistnet with the name
+  useEffect(() => {
+    let saved = sessionStorage.getItem('tipOfDay');
+    if (!saved) {
+      saved = TIPS[Math.floor(Math.random() * TIPS.length)];
+      sessionStorage.setItem('tipOfDay', saved);
+    }
+    setTip(saved);
+  }, []);
+
   return (
     <div className="min-h-screen bg-cream text-ink">
       <h1 className="font-display px-14 py-7 leading-none text-5xl text-olive sm:text-6xl">
@@ -187,8 +197,7 @@ export default function Dashboard(){
            Find the recipe for your next meal
         </Link>
         <p className="relative min-w-0 flex-1 text-lg font-bold">
-          <span className="text-maroon text-3xl">Tip of day:</span> Save the scraps of
-          vegetables to make into a delicious broth later!
+          <span className="text-maroon text-3xl">Tip of day:</span> {tip}
         </p>
       </header>
 
