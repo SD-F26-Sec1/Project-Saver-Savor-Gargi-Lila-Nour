@@ -181,7 +181,7 @@ export default function Dashboard(){
       </h1>
       <header className="-mt-9 flex flex-col gap-4 px-14 pb-3 md:flex-row md:items-start md:gap-4">
         <Link
-          href="/search"
+          href="/searchbar"
           className="block w-full rounded-[10px] border-3 border-maroon bg-mist py-5 pl-6 pr-4 font-sans text-2xl text-grey md:w-[55%] md:shrink-0"
         >
            Find the recipe for your next meal
