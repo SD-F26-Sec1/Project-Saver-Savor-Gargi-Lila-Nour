@@ -72,7 +72,8 @@ export default function FavoritesPage() {
     <div className="min-h-screen bg-cream text-ink mb-5 font-sans text-1xl px-14 py-7">
       <h1 className="-mb-3 font-display leading-none text-5xl text-olive sm:text-6xl">
         savor&amp;saver
-      </h1>
+      </h1> 
+      <div className="block rounded-[10px] bg-mist border-maroon border-3 p-6">
         <h1 className ="text-maroon font-bold text-2xl font-sans">Recipe Favorites</h1>
         {!username && <p>Log in to see your favorites.</p>}
       <ul>
@@ -88,7 +89,7 @@ export default function FavoritesPage() {
             </a>
             <button
               onClick={() => removeFavorite(recipe.id)}
-              className="ml-4 rounded bg-maroon px-4 py-2 text-cream hover:bg-olive"
+              className="ml-4 rounded-[10px] bg-maroon px-4 py-2 text-cream hover:bg-olive text-xs"
             >
               Remove
             </button>
@@ -96,5 +97,6 @@ export default function FavoritesPage() {
         ))}
       </ul>
     </div>
+  </div>
   );
 }
