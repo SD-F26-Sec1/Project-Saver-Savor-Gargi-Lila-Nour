@@ -249,23 +249,18 @@ export default function SearchBarPage({
             filters.
           </p>
         ) : (
-          <div>
+          <div className="flex flex-col gap-4">
             {recipes.slice(0, count).map((r) => (
               <a
                 key={r.id}
                 href={r.sourceUrl || r.spoonacularSourceUrl || "#"}
                 target="_blank"
                 rel="noreferrer"
-                style={{
-                  display: "block",
-                  color: "inherit",
-                  textDecoration: "none",
-                }}
+                className="block bg-cream rounded-[10px] border-3 border-maroon p-4"
               >
                 <h3>{r.title}</h3>
                 {r.image && <img src={r.image} width="150" alt={r.title} />}
               </a>
-
             ))}
 
             {count < recipes.length && (
