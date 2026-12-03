@@ -27,6 +27,7 @@ This project requires various resources in different areas. Software development
 4. Create `frontend/savor4saver/.env.local`:
    ```
    NEXT_PUBLIC_API_URL=http://localhost:4000
+   NEXT_PUBLIC_DB_API_URL=http://localhost:4000
    NEXT_PUBLIC_SPOONACULAR_KEY=spoonacular-api-key
    ```
    
