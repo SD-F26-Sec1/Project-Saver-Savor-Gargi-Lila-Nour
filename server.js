@@ -96,6 +96,7 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+//  PREFERENCES
 app.put('/api/users/:username/preferences', async (req, res) => {
   const { username } = req.params;
   const preferences = req.body.dietary_preferences ?? req.body;
@@ -530,10 +531,14 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
   }
 });
 
-// ==================== START SERVER ====================
-
-initializeDatabase(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  // ==================== START SERVER ====================
+if (require.main == module) { //if from command line it is called, actual database will start
+  initializeDatabase(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
   });
-});
+}
+
+//only for the register and login tests, harmless in the background 
+module.exports = app;
