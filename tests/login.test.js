@@ -1,6 +1,5 @@
 //assert JWT (json webtoken) is returned for valid credentials, and null for invalid users
 //incorrect password --> assert login is rejected
-//alphanumeric characters are only valid 
 
 const test = require('node:test'); //function to define tests
 const assert = require('node:assert'); //function for assertions
@@ -15,6 +14,8 @@ describe('AuthService - Login', () => {
     mockTokenService = { generate: jest.fn() };
     authService = new AuthService(mockUserRepo, mockHasher, mockTokenService);
   });
+  test('Assert a "JWT" is returned for valid credentials')
+  test('Assert incorrect password is invalid')
 
 }
 );
