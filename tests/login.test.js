@@ -14,8 +14,12 @@ describe('AuthService - Login', () => {
     mockTokenService = { generate: jest.fn() };
     authService = new AuthService(mockUserRepo, mockHasher, mockTokenService);
   });
-  test('Assert a "JWT" is returned for valid credentials')
-  test('Assert incorrect password is invalid')
+  test('Assert a "JWT" is returned for valid credentials', async()=>{
+
+  });
+  test('Assert incorrect password is invalid', async()=>{
+
+  });
 
 }
 );

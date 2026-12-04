@@ -17,10 +17,21 @@ describe('AuthService - Register', () => {
     authService = new AuthService(mockUserRepo, mockHasher, mockTokenService);
   });
 
-  test('Valid Registration')
-  test('No Duplicate Users')
-  test('Null or Undefined Fields trigger Invalidation Errors')
-  test('Register only using alphanumeric characters')
+  test('Valid Registration', async()=>{
+
+  });
+  
+  test('No Duplicate Users', async()=>{
+
+  });
+
+  test('Null or Undefined Fields trigger Invalidation Errors', async()=>{
+
+  });
+
+  test('Register only using alphanumeric characters', async()=>{
+
+  });
 
 }
 );
