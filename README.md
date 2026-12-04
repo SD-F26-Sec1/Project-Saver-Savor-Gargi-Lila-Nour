@@ -14,7 +14,7 @@ This project requires various resources in different areas. Software development
 1. Ensure `foodkeeper_products.csv` is in the root directory.
 2. Install dependencies:
    ```bash
-   npm install express csv-parser bcrypt cors @libsql/client dotenv
+   npm install express sqlite3 csv-parser bcrypt cors @libsql/client dotenv
    ```
 
 3. Create a `.env` file in the project root (copy `.env.example`):
