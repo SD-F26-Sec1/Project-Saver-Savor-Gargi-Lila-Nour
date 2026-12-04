@@ -1,127 +1,133 @@
 const fs = require('fs');
-const sqlite3 = require('sqlite3').verbose();
 const csv = require('csv-parser');
 const path = require('path');
+const { createClient } = require('@libsql/client');
 
-// Open database file
-const dbPath = path.join(__dirname, 'savor-saver-database.sqlite');
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error('Database connection error:', err.message);
-  } else {
-    console.log('Connected to SQLite database.');
-  }
+const db = createClient({
+  url: process.env.TURSO_DATABASE_URL,
+  authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
-fs.createReadStream(path.join(__dirname, '..', 'foodkeeper_products.csv'))
-    .pipe(csv())
-
-// Initialize Tables & Import CSV
-function initializeDatabase(onReady) {
-  db.serialize(() => {
-  // Create Users table
-   //dietary preferences is a placeholder for QnA
-    db.run(`CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE,
-      email TEXT UNIQUE,
-      password_hash TEXT,
-      dietary_preferences TEXT DEFAULT '{}',
-      favorites TEXT DEFAULT '[]'
-    )`);
-
-    db.run(
-      `ALTER TABLE users ADD COLUMN favorites TEXT DEFAULT '[]'`,
-      (err) => {
-        // Ignore "duplicate column name" error if it already exists
-        if (err && !err.message.includes("duplicate column name")) {
-          console.error("Failed to add favorites column:", err.message);
-        }
+function getValue(row, possibleNames) {
+  for (const name of possibleNames) {
+    const cleanName = name.toLowerCase().replace(/[\s_]/g, '');
+    for (const key of Object.keys(row)) {
+      const cleanKey = key.toLowerCase().replace(/[\s_]/g, '');
+      if (cleanKey === cleanName) {
+        const val = row[key];
+        return val !== undefined && val !== '' ? val : null;
       }
-    );
-
-    // Create Pantry Items table, one row per item a user adds
-    db.run(`CREATE TABLE IF NOT EXISTS pantry_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id),
-      product_id INTEGER REFERENCES products(id),
-      name TEXT NOT NULL,
-      storage TEXT NOT NULL DEFAULT 'fridge',
-      added_on TEXT NOT NULL
-    )`);
-
-    //temporary demo user until login is connected
-    db.run(`INSERT OR IGNORE INTO users (username, password_hash, dietary_preferences)
-          VALUES ('demo', 'fake_hash', '{}')`);
-
-    // Create Products table with your full schema
-    db.run(`CREATE TABLE IF NOT EXISTS products (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, name_subtitle TEXT, category_id INTEGER, category_name TEXT,
-      subcategory_name TEXT, keywords TEXT, pantry_min INTEGER, pantry_max INTEGER, pantry_metric TEXT,
-      pantry_tips TEXT, dop_pantry_min INTEGER, dop_pantry_max INTEGER, dop_pantry_metric TEXT,
-      dop_pantry_tips TEXT, pantry_after_opening_min INTEGER, pantry_after_opening_max INTEGER,
-      pantry_after_opening_metric TEXT, refrigerate_min INTEGER, refrigerate_max INTEGER,
-      refrigerate_metric TEXT, refrigerate_tips TEXT, dop_refrigerate_min INTEGER, dop_refrigerate_max INTEGER,
-      dop_refrigerate_metric TEXT, dop_refrigerate_tips TEXT, refrigerate_after_opening_min INTEGER,
-      refrigerate_after_opening_max INTEGER, refrigerate_after_opening_metric TEXT, refrigerate_after_thawing_min INTEGER,
-      refrigerate_after_thawing_max INTEGER, refrigerate_after_thawing_metric TEXT, freezer_min INTEGER,
-      freezer_max INTEGER, freezer_metric TEXT, freezer_tips TEXT, dop_freezer_min INTEGER,
-      dop_freezer_max INTEGER, dop_freezer_metric TEXT, dop_freezer_tips TEXT
-    )`, () => {
-      checkAndImportCSV(onReady);
-    });
-  });
+    }
+  }
+  return null;
 }
 
-function checkAndImportCSV(onReady) {
-  db.get("SELECT COUNT(*) as count FROM products", (err, row) => {
+async function initializeDatabase(onReady) {
+  try {
+    // 1. Create Users table
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE,
+        email TEXT UNIQUE,
+        password_hash TEXT,
+        dietary_preferences TEXT DEFAULT '{}',
+        favorites TEXT DEFAULT '[]'
+      )
+    `);
 
-    if (err) {
-      console.error('Error counting products:', err.message);
-      if (onReady) onReady();
-      return;
+    // Add favorites column if migrating an older users table
+    try {
+      await db.execute(`ALTER TABLE users ADD COLUMN favorites TEXT DEFAULT '[]'`);
+    } catch (err) {
+      if (!err.message.includes('duplicate column name')) {
+        console.error('Failed to add favorites column:', err.message);
+      }
     }
 
-    if (row.count === 0 || !row) {
-      console.log('Importing foodkeeper_products.csv into SQLite...');
+    // 2. Create Products table first (pantry_items references products(id))
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, name_subtitle TEXT, category_id INTEGER, category_name TEXT,
+        subcategory_name TEXT, keywords TEXT, pantry_min INTEGER, pantry_max INTEGER, pantry_metric TEXT,
+        pantry_tips TEXT, dop_pantry_min INTEGER, dop_pantry_max INTEGER, dop_pantry_metric TEXT,
+        dop_pantry_tips TEXT, pantry_after_opening_min INTEGER, pantry_after_opening_max INTEGER,
+        pantry_after_opening_metric TEXT, refrigerate_min INTEGER, refrigerate_max INTEGER,
+        refrigerate_metric TEXT, refrigerate_tips TEXT, dop_refrigerate_min INTEGER, dop_refrigerate_max INTEGER,
+        dop_refrigerate_metric TEXT, dop_refrigerate_tips TEXT, refrigerate_after_opening_min INTEGER,
+        refrigerate_after_opening_max INTEGER, refrigerate_after_opening_metric TEXT, refrigerate_after_thawing_min INTEGER,
+        refrigerate_after_thawing_max INTEGER, refrigerate_after_thawing_metric TEXT, freezer_min INTEGER,
+        freezer_max INTEGER, freezer_metric TEXT, freezer_tips TEXT, dop_freezer_min INTEGER,
+        dop_freezer_max INTEGER, dop_freezer_metric TEXT, dop_freezer_tips TEXT
+      )
+    `);
 
-      const stmt = db.prepare(`INSERT INTO products (
-        id, name, name_subtitle, category_id, category_name, subcategory_name, keywords,
-        pantry_min, pantry_max, pantry_metric, pantry_tips,
-        dop_pantry_min, dop_pantry_max, dop_pantry_metric, dop_pantry_tips,
-        pantry_after_opening_min, pantry_after_opening_max, pantry_after_opening_metric,
-        refrigerate_min, refrigerate_max, refrigerate_metric, refrigerate_tips,
-        dop_refrigerate_min, dop_refrigerate_max, dop_refrigerate_metric, dop_refrigerate_tips,
-        refrigerate_after_opening_min, refrigerate_after_opening_max, refrigerate_after_opening_metric,
-        refrigerate_after_thawing_min, refrigerate_after_thawing_max, refrigerate_after_thawing_metric,
-        freezer_min, freezer_max, freezer_metric, freezer_tips,
-        dop_freezer_min, dop_freezer_max, dop_freezer_metric, dop_freezer_tips
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    // 3. Create Pantry Items table
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS pantry_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        product_id INTEGER REFERENCES products(id),
+        name TEXT NOT NULL,
+        storage TEXT NOT NULL DEFAULT 'fridge',
+        added_on TEXT NOT NULL
+      )
+    `);
 
-      let isFirstRow = true;
+    // 4. Temporary demo user
+    await db.execute(`
+      INSERT OR IGNORE INTO users (username, password_hash, dietary_preferences)
+      VALUES ('demo', 'fake_hash', '{}')
+    `);
 
-      // Helper function to safely find values regardless of CSV header casing or spacing
-      function getValue(row, possibleNames) {
-        for (const name of possibleNames) {
-          const cleanName = name.toLowerCase().replace(/[\s_]/g, '');
-          for (const key of Object.keys(row)) {
-            const cleanKey = key.toLowerCase().replace(/[\s_]/g, '');
-            if (cleanKey === cleanName) {
-              const val = row[key];
-              return (val !== undefined && val !== '') ? val : null;
-            }
-          }
-        }
-        return null;
-      }
+    // 5. Check and seed products from CSV
+    await checkAndImportCSV();
 
-      fs.createReadStream(path.join(__dirname, '..', 'foodkeeper_products.csv'))
-        .pipe(csv())
-        .on('data', (row) => {
-          if (isFirstRow) {
-            isFirstRow = false;
-          }
-          stmt.run(
+    if (onReady) onReady();
+  } catch (err) {
+    console.error('Database initialization error:', err);
+    throw err;
+  }
+}
+
+async function checkAndImportCSV() {
+  const res = await db.execute('SELECT COUNT(*) as count FROM products');
+  const count = Number(res.rows[0]?.count ?? 0);
+
+  if (count > 0) {
+    console.log(`Products already imported (${count} items found).`);
+    return;
+  }
+
+  console.log('Importing foodkeeper_products.csv into Turso...');
+
+  const csvPath = path.join(__dirname, '..', 'foodkeeper_products.csv');
+  // Fallback if database.js is in the same root directory as foodkeeper_products.csv
+  const resolvedCsvPath = fs.existsSync(csvPath)
+    ? csvPath
+    : path.join(__dirname, 'foodkeeper_products.csv');
+
+  const insertSql = `INSERT INTO products (
+    id, name, name_subtitle, category_id, category_name, subcategory_name, keywords,
+    pantry_min, pantry_max, pantry_metric, pantry_tips,
+    dop_pantry_min, dop_pantry_max, dop_pantry_metric, dop_pantry_tips,
+    pantry_after_opening_min, pantry_after_opening_max, pantry_after_opening_metric,
+    refrigerate_min, refrigerate_max, refrigerate_metric, refrigerate_tips,
+    dop_refrigerate_min, dop_refrigerate_max, dop_refrigerate_metric, dop_refrigerate_tips,
+    refrigerate_after_opening_min, refrigerate_after_opening_max, refrigerate_after_opening_metric,
+    refrigerate_after_thawing_min, refrigerate_after_thawing_max, refrigerate_after_thawing_metric,
+    freezer_min, freezer_max, freezer_metric, freezer_tips,
+    dop_freezer_min, dop_freezer_max, dop_freezer_metric, dop_freezer_tips
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+  const statements = await new Promise((resolve, reject) => {
+    const batch = [];
+    fs.createReadStream(resolvedCsvPath)
+      .pipe(csv())
+      .on('data', (row) => {
+        batch.push({
+          sql: insertSql,
+          args: [
             getValue(row, ['ID', 'id']),
             getValue(row, ['Name', 'name']),
             getValue(row, ['Name_subtitle', 'name subtitle', 'subtitle']),
@@ -161,19 +167,18 @@ function checkAndImportCSV(onReady) {
             getValue(row, ['DOP_Freeze_Min', 'dop freezer min']),
             getValue(row, ['DOP_Freeze_Max', 'dop freezer max']),
             getValue(row, ['DOP_Freeze_Metric', 'dop freezer metric']),
-            getValue(row, ['DOP_Freeze_Tips', 'dop freezer tips'])
-          );
-        })
-        .on('end', () => {
-          stmt.finalize();
-          console.log('Products CSV import complete!');
-          if (onReady) onReady();
+            getValue(row, ['DOP_Freeze_Tips', 'dop freezer tips']),
+          ],
         });
-    } else {
-      console.log(`Products already imported (${row.count} items found).`);
-      if (onReady) onReady();
-    }
+      })
+      .on('end', () => resolve(batch))
+      .on('error', reject);
   });
+
+  if (statements.length > 0) {
+    await db.batch(statements, 'write');
+  }
+  console.log(`Products CSV import complete! (${statements.length} rows inserted)`);
 }
 
 module.exports = { db, initializeDatabase };
