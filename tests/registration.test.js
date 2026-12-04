@@ -24,29 +24,31 @@ describe("POST /api/register", () => { //register end point
     jest.clearAllMocks();
   });
 
-  test("returns 400 when email or pw is missing", async () => {
+  test("returns 400 when pw is missing", async () => {
     const res = await request(app)
       .post("/api/register")
-      .send({ email: "a@b.com" });
+      .send({ email: "noreal@email.com" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Email and password are required." });
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+  
+  test("returns 400 when email is missing", async () => {
+    const res = await request(app)
+      .post("/api/register")
+      .send({ password: "helloworld123" });
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "Email and password are required." });
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
-  test("returns a 401 when user does not exist", async () => {
+  test("error returns a 400, No Duplicate Users", async () => {
     mockExecute.mockResolvedValue({ rows: [] });
 
     const res = await request(app)
-      .post("/api/login")
-      .send({ email: "nobody@example.com", password: "Password123!" });
-
-    expect(res.status).toBe(401);
-    expect(res.body.error).toBe("User not found. Please register first.");
-    expect(bcrypt.compare).not.toHaveBeenCalled();
   });
-
-  test("error returns a 400, No Duplicate Users", async () => {});
 
   test("Password encrypted Properly", async () => {});
 

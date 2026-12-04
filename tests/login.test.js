@@ -16,18 +16,35 @@ jest.mock("bcrypt");
 
 const app = require("./server");
 
-//All tests will be using the following mock variables 
+/* const result = await db.execute({
+      sql: `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`,
+      args: [email],
+    });
+    const user = result.rows[0];
+*/
+
 describe('POST /api/login', () => { //login endpoint 
   beforeEach(()=>{
     jest.clearAllMocks();
   })
-  test('Error returns 400, if email or password or both are missing/null', async()=>{
+  test('Error returns 400, if email is missing/null', async()=>{
+
+  });
+  test('Error returns 400, if password is missing/null', async()=>{
 
   });
 
-  test('If user does not exist, error return 401', async()=>{
+  test("User does not exist, error returns 401", async () => {
+    mockExecute.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .post("/api/login")
+      .send({email: 'userdne@gmail.com', password: 'helloworld'});
 
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({error:"User not found. Please register first."})
+    expect(bcrypt.compare).not.toHaveBeenCalled();
   });
+
 
   test('User successfully logged in, password matches hashed one', async()=>{
 
