@@ -29,7 +29,7 @@ describe("POST /api/register", () => {
       .send({ email: "noreal@email.com" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Email and password are required." });
+    expect(res.body).toEqual({ error: "Username, email, and password are required." });
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
@@ -39,13 +39,13 @@ describe("POST /api/register", () => {
       .send({ password: "helloworld123" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Email and password are required." });
+    expect(res.body).toEqual({ error: "Username, email, and password are required." });
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
   test("error returns a 400, No Duplicate Emails or Usernames", async () => {
     bcrypt.hash.mockResolvedValue("hashed_pw");
-    mockExecute.mockRejectedValue(new Error("Unique Email/Usernames Required"));
+    mockExecute.mockRejectedValue(new Error("UNIQUE constraint failed"));
 
     const res = await request(app)
       .post("/api/register")
@@ -58,7 +58,7 @@ describe("POST /api/register", () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({
-      error: "Registration failed: Email may already exist.",
+      error: "Registration failed: Username or Email may already exist.",
     });
     expect(mockExecute).toHaveBeenCalledTimes(1);
   });

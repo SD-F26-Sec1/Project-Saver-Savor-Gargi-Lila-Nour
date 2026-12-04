@@ -34,7 +34,7 @@ describe("POST /api/login", () => {
       .send({ password: "helloworld423" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Username, email, and password are required." });
+    expect(res.body).toEqual({ error: "Email and password are required." });
     expect(mockExecute).not.toHaveBeenCalled(); //not called bc email isnt there
   });
 
@@ -44,7 +44,7 @@ describe("POST /api/login", () => {
       .send({ email: "423@gmail.com" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Username, email, and password are required." });
+    expect(res.body).toEqual({ error: "Email and password are required." });
     expect(bcrypt.compare).not.toHaveBeenCalled(); //not called bc email isnt there
   });
 
@@ -85,7 +85,7 @@ describe("POST /api/login", () => {
       username: "plswork",
       email: "hello@gmail.com",
     });
-    expect(bcrypt.compare).toHaveBeenCalled("passwordHAShed", 'Hashword');
+    expect(bcrypt.compare).toHaveBeenCalledWith("passwordHAShed", 'Hashword');
   });
 
   test("Email is correct, but Password is incorrect", async () => {
