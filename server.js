@@ -570,7 +570,7 @@ module.exports = {
 // ==================== START SERVER ====================
 if (require.main === module){
   initializeDatabase(() => {
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 });
