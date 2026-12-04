@@ -1,3 +1,5 @@
+const dotenv = require('dotenv');
+dotenv.config({ path: '.env.local' });
 const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
@@ -8,20 +10,19 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.urlencoded({ extended: true })); // Parses form data
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Connect to SQLite database inside database folder
 app.get('/foodkeeper_products.csv', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'foodkeeper_products.csv'));
+  res.sendFile(path.join(__dirname, 'foodkeeper_products.csv'));
 });
 
 // Root Welcome Route
 app.get('/', (req, res) => {
   res.json({
     project: 'Savor&Saver API',
-    status: 'Online & Connected to Local SQLite',
+    status: 'Online & Connected to Turso',
     endpoints: {
       register: 'POST /api/register',
       login: 'POST /api/login',
@@ -45,59 +46,57 @@ app.post('/api/register', async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const query = `INSERT INTO users (username, email, password_hash, dietary_preferences) VALUES (?, ?, ?, '{}')`;
-
-    db.run(query, [username, email, hashedPassword], function (err) {
-      if (err) {
-        return res.status(400).json({ error: 'Registration failed: Username or Email may already exist.' });
-      }
-      return res.status(201).json({
-        message: 'User registered successfully!',
-        user: { id: this.lastID, username, email },
-      });
+    const result = await db.execute({
+      sql: `INSERT INTO users (username, email, password_hash, dietary_preferences) VALUES (?, ?, ?, '{}')`,
+      args: [username, email, hashedPassword],
     });
-  } catch {
+
+    return res.status(201).json({
+      message: 'User registered successfully!',
+      user: { id: Number(result.lastInsertRowid), username, email },
+    });
+  } catch (err) {
+    if (err.message && err.message.includes('UNIQUE constraint failed')) {
+      return res.status(400).json({ error: 'Registration failed: Username or Email may already exist.' });
+    }
     return res.status(500).json({ error: 'Server error' });
   }
 });
 
 // Login Endpoint
-app.post('/api/login', (req, res) => {
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
+app.post('/api/login', async (req, res) => {
+  const email = (req.body.email || '').trim().toLowerCase();
+  const password = req.body.password || '';
 
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required.' });
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  try {
+    const result = await db.execute({
+      sql: `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`,
+      args: [email],
+    });
+    const user = result.rows[0];
+
+    if (!user) {
+      return res.status(401).json({ error: 'User not found. Please register first.' });
     }
 
-    const query = `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`;
-    db.get(query, [email], async (err, user) => {
-        if (err) {
-            return res.status(500).json({error: 'Database error'});
-        }
-        if (!user) {
-            return res.status(401).json({error: 'User not found. Please register first.'});
-        }
-
-        try {
-            // Compare submitted password with the hashed password in the database
-            const match = await bcrypt.compare(password, user.password_hash);
-            if (match) {
-                return res.json(
-                {message: `Welcome back, ${user.username}! Login successful.`,
-                user : {id: user.id, username: user.username, email: user.email}
-                });
-            }
-            else {
-                return res.status(401).json({error: 'Incorrect password.'});
-            }
-        } catch (error) {
-            return res.status(500).json({error: 'Server error'});
-        }
-        });
+    const match = await bcrypt.compare(password, user.password_hash);
+    if (match) {
+      return res.json({
+        message: `Welcome back, ${user.username}! Login successful.`,
+        user: { id: Number(user.id), username: user.username, email: user.email },
+      });
+    }
+    return res.status(401).json({ error: 'Incorrect password.' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Server error' });
+  }
 });
 
-app.put('/api/users/:username/preferences', (req, res) => {
+app.put('/api/users/:username/preferences', async (req, res) => {
   const { username } = req.params;
   const preferences = req.body.dietary_preferences ?? req.body;
 
@@ -105,172 +104,174 @@ app.put('/api/users/:username/preferences', (req, res) => {
     return res.status(400).json({ error: 'Preferences must be an object.' });
   }
 
-  db.run(
-    `UPDATE users SET dietary_preferences = ? WHERE username = ?`,
-    [JSON.stringify(preferences), username],
-    function (err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      if (this.changes === 0) {
-        return res.status(404).json({ error: 'User not found.' });
-      }
-      return res.json({
-        message: 'Preferences saved.',
-        username,
-        dietary_preferences: preferences,
-      });
+  try {
+    const result = await db.execute({
+      sql: `UPDATE users SET dietary_preferences = ? WHERE username = ?`,
+      args: [JSON.stringify(preferences), username],
+    });
+
+    if (result.rowsAffected === 0) {
+      return res.status(404).json({ error: 'User not found.' });
     }
-  );
+
+    return res.json({
+      message: 'Preferences saved.',
+      username,
+      dietary_preferences: preferences,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
-app.get('/api/users/:username/preferences', (req, res) => {
+app.get('/api/users/:username/preferences', async (req, res) => {
   const { username } = req.params;
 
-  db.get(
-    `SELECT username, dietary_preferences FROM users WHERE username = ?`,
-    [username],
-    (err, row) => {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      if (!row) {
-        return res.status(404).json({ error: 'User not found.' });
-      }
+  try {
+    const result = await db.execute({
+      sql: `SELECT username, dietary_preferences FROM users WHERE username = ?`,
+      args: [username],
+    });
+    const row = result.rows[0];
 
-      let parsed = {};
-      try {
-        parsed = JSON.parse(row.dietary_preferences || '{}');
-      } catch {
-        parsed = {};
-      }
-
-      return res.json({
-        username: row.username,
-        dietary_preferences: parsed,
-      });
+    if (!row) {
+      return res.status(404).json({ error: 'User not found.' });
     }
-  );
+
+    let parsed = {};
+    try {
+      parsed = JSON.parse(row.dietary_preferences || '{}');
+    } catch {
+      parsed = {};
+    }
+
+    return res.json({
+      username: row.username,
+      dietary_preferences: parsed,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
 // ==================== FAVORITES ====================
-// Helper to safely parse the JSON array from SQLite
+
 function parseFavorites(raw) {
   try {
-    const parsed = JSON.parse(raw || "[]");
+    const parsed = JSON.parse(raw || '[]');
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-// GET /api/users/:username/favorites -> returns saved favorite recipes
-app.get("/api/users/:username/favorites", (req, res) => {
+app.get('/api/users/:username/favorites', async (req, res) => {
   const { username } = req.params;
-  db.get(
-    "SELECT favorites FROM users WHERE username = ?",
-    [username],
-    (err, row) => {
-      if (err) return res.status(500).json({ error: err.message });
-      if (!row) return res.status(404).json({ error: "User not found" });
-      res.json(parseFavorites(row.favorites));
-    }
-  );
+  try {
+    const result = await db.execute({
+      sql: 'SELECT favorites FROM users WHERE username = ?',
+      args: [username],
+    });
+    const row = result.rows[0];
+    if (!row) return res.status(404).json({ error: 'User not found' });
+    return res.json(parseFavorites(row.favorites));
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
-// POST /api/users/:username/favorites -> adds a recipe (avoids duplicates)
-app.post("/api/users/:username/favorites", (req, res) => {
+app.post('/api/users/:username/favorites', async (req, res) => {
   const { username } = req.params;
   const { id, title, sourceUrl, image } = req.body;
 
   if (!sourceUrl && !id) {
-    return res.status(400).json({ error: "Recipe id or sourceUrl is required" });
+    return res.status(400).json({ error: 'Recipe id or sourceUrl is required' });
   }
 
-  db.get(
-    "SELECT favorites FROM users WHERE username = ?",
-    [username],
-    (err, row) => {
-      if (err) return res.status(500).json({ error: err.message });
-      if (!row) return res.status(404).json({ error: "User not found" });
+  try {
+    const result = await db.execute({
+      sql: 'SELECT favorites FROM users WHERE username = ?',
+      args: [username],
+    });
+    const row = result.rows[0];
+    if (!row) return res.status(404).json({ error: 'User not found' });
 
-      const current = parseFavorites(row.favorites);
-      const exists = current.some(
-        (item) =>
-          (id && String(item.id) === String(id)) ||
-          (sourceUrl && item.sourceUrl === sourceUrl)
-      );
+    const current = parseFavorites(row.favorites);
+    const exists = current.some(
+      (item) =>
+        (id && String(item.id) === String(id)) ||
+        (sourceUrl && item.sourceUrl === sourceUrl)
+    );
 
-      if (exists) {
-        return res.status(200).json(current);
-      }
-
-      const updated = [
-        ...current,
-        {
-          id: id ?? Date.now(),
-          title: title || "Saved Recipe",
-          sourceUrl: sourceUrl || "",
-          image: image || "",
-          savedAt: new Date().toISOString(),
-        },
-      ];
-
-      db.run(
-        "UPDATE users SET favorites = ? WHERE username = ?",
-        [JSON.stringify(updated), username],
-        function (updateErr) {
-          if (updateErr) return res.status(500).json({ error: updateErr.message });
-          res.status(201).json(updated);
-        }
-      );
+    if (exists) {
+      return res.status(200).json(current);
     }
-  );
+
+    const updated = [
+      ...current,
+      {
+        id: id ?? Date.now(),
+        title: title || 'Saved Recipe',
+        sourceUrl: sourceUrl || '',
+        image: image || '',
+        savedAt: new Date().toISOString(),
+      },
+    ];
+
+    await db.execute({
+      sql: 'UPDATE users SET favorites = ? WHERE username = ?',
+      args: [JSON.stringify(updated), username],
+    });
+
+    return res.status(201).json(updated);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
-// DELETE /api/users/:username/favorites/:recipeId -> unstars a recipe
-app.delete("/api/users/:username/favorites/:recipeId", (req, res) => {
+app.delete('/api/users/:username/favorites/:recipeId', async (req, res) => {
   const { username, recipeId } = req.params;
 
-  db.get(
-    "SELECT favorites FROM users WHERE username = ?",
-    [username],
-    (err, row) => {
-      if (err) return res.status(500).json({ error: err.message });
-      if (!row) return res.status(404).json({ error: "User not found" });
+  try {
+    const result = await db.execute({
+      sql: 'SELECT favorites FROM users WHERE username = ?',
+      args: [username],
+    });
+    const row = result.rows[0];
+    if (!row) return res.status(404).json({ error: 'User not found' });
 
-      const current = parseFavorites(row.favorites);
-      const updated = current.filter(
-        (item) => String(item.id) !== String(recipeId)
-      );
+    const current = parseFavorites(row.favorites);
+    const updated = current.filter(
+      (item) => String(item.id) !== String(recipeId)
+    );
 
-      db.run(
-        "UPDATE users SET favorites = ? WHERE username = ?",
-        [JSON.stringify(updated), username],
-        function (updateErr) {
-          if (updateErr) return res.status(500).json({ error: updateErr.message });
-          res.json(updated);
-        }
-      );
-    }
-  );
+    await db.execute({
+      sql: 'UPDATE users SET favorites = ? WHERE username = ?',
+      args: [JSON.stringify(updated), username],
+    });
+
+    return res.json(updated);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
 // ==================== PRODUCTS & SHELF LIFE CALCULATOR ====================
 
-app.get('/api/products/search', (req, res) => {
+app.get('/api/products/search', async (req, res) => {
   const { query } = req.query;
   const sql = `SELECT * FROM products WHERE name LIKE ? OR keywords LIKE ?`;
   const searchTerm = `%${query || ''}%`;
 
-  db.all(sql, [searchTerm, searchTerm], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+  try {
+    const result = await db.execute({
+      sql,
+      args: [searchTerm, searchTerm],
+    });
 
-    const encodedRows = rows.map((row) => {
+    const encodedRows = result.rows.map((row) => {
       const product = {
-        id: row.id,
+        id: Number(row.id),
         name: row.name,
         subtitle: row.name_subtitle,
         category: row.category_name,
@@ -308,22 +309,25 @@ app.get('/api/products/search', (req, res) => {
       return product;
     });
 
-    res.json({
+    return res.json({
       count: encodedRows.length,
       query: query || 'all',
       results: encodedRows,
     });
-  });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
 function toDays(value, metric) {
   if (value == null) return null;
+  const num = Number(value);
   const m = String(metric || '').toLowerCase();
-  if (m.startsWith('day')) return value;
-  if (m.startsWith('week')) return value * 7;
-  if (m.startsWith('month')) return value * 30;
-  if (m.startsWith('year')) return value * 365;
-  return value;
+  if (m.startsWith('day')) return num;
+  if (m.startsWith('week')) return num * 7;
+  if (m.startsWith('month')) return num * 30;
+  if (m.startsWith('year')) return num * 365;
+  return num;
 }
 
 function getShelfLifeForStorage(productRow, storage) {
@@ -366,7 +370,7 @@ function getShelfLifeForStorage(productRow, storage) {
 
 // ==================== PANTRY ITEMS ====================
 
-app.post('/api/users/:username/pantry', (req, res) => {
+app.post('/api/users/:username/pantry', async (req, res) => {
   const { username } = req.params;
   const { name, addedOn, storage = 'fridge' } = req.body;
 
@@ -377,42 +381,42 @@ app.post('/api/users/:username/pantry', (req, res) => {
   const cleanName = name.trim();
   const dateAdded = addedOn || new Date().toISOString().slice(0, 10);
 
-  db.get(`SELECT id FROM users WHERE username = ?`, [username], (err, user) => {
-    if (err) return res.status(500).json({ error: err.message });
+  try {
+    const userResult = await db.execute({
+      sql: `SELECT id FROM users WHERE username = ?`,
+      args: [username],
+    });
+    const user = userResult.rows[0];
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    db.get(
-      `SELECT id FROM products
-       WHERE LOWER(TRIM(name)) LIKE LOWER(?) OR LOWER(keywords) LIKE LOWER(?)
-       ORDER BY CASE WHEN LOWER(TRIM(name)) = LOWER(?) THEN 0 ELSE 1 END, id ASC
-       LIMIT 1`,
-      [`%${cleanName}%`, `%${cleanName}%`, cleanName],
-      (prodErr, product) => {
-        if (prodErr) return res.status(500).json({ error: prodErr.message });
+    const prodResult = await db.execute({
+      sql: `SELECT id FROM products
+            WHERE LOWER(TRIM(name)) LIKE LOWER(?) OR LOWER(keywords) LIKE LOWER(?)
+            ORDER BY CASE WHEN LOWER(TRIM(name)) = LOWER(?) THEN 0 ELSE 1 END, id ASC
+            LIMIT 1`,
+      args: [`%${cleanName}%`, `%${cleanName}%`, cleanName],
+    });
+    const product = prodResult.rows[0];
+    const productId = product ? Number(product.id) : null;
 
-        const productId = product ? product.id : null;
+    const insertResult = await db.execute({
+      sql: `INSERT INTO pantry_items (user_id, product_id, name, storage, added_on) VALUES (?, ?, ?, ?, ?)`,
+      args: [Number(user.id), productId, cleanName, storage, dateAdded],
+    });
 
-        db.run(
-          `INSERT INTO pantry_items (user_id, product_id, name, storage, added_on) VALUES (?, ?, ?, ?, ?)`,
-          [user.id, productId, cleanName, storage, dateAdded],
-          function (insertErr) {
-            if (insertErr) return res.status(500).json({ error: insertErr.message });
-
-            res.status(201).json({
-              id: this.lastID,
-              productId,
-              name: cleanName,
-              storage,
-              addedOn: dateAdded,
-            });
-          }
-        );
-      }
-    );
-  });
+    return res.status(201).json({
+      id: Number(insertResult.lastInsertRowid),
+      productId,
+      name: cleanName,
+      storage,
+      addedOn: dateAdded,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
-app.get('/api/users/:username/pantry', (req, res) => {
+app.get('/api/users/:username/pantry', async (req, res) => {
   const { username } = req.params;
 
   const sql = `
@@ -435,15 +439,16 @@ app.get('/api/users/:username/pantry', (req, res) => {
     ORDER BY pi.id DESC
   `;
 
-  db.all(sql, [username], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+  try {
+    const result = await db.execute({
+      sql,
+      args: [username],
+    });
 
     const now = new Date();
     const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
-    const items = rows.map((row) => {
+    const items = result.rows.map((row) => {
       const shelfLife = getShelfLifeForStorage(row, row.storage);
 
       let daysElapsed = null;
@@ -471,7 +476,7 @@ app.get('/api/users/:username/pantry', (req, res) => {
       }
 
       return {
-        id: row.id,
+        id: Number(row.id),
         name: row.name,
         storage: row.storage,
         addedOn: row.added_on,
@@ -481,12 +486,14 @@ app.get('/api/users/:username/pantry', (req, res) => {
       };
     });
 
-    res.json({
+    return res.json({
       username,
       count: items.length,
       items,
     });
-  });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
 ///api/users/:username/pantry/:itemId this removes one pantry item
