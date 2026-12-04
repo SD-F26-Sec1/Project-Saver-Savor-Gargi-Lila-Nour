@@ -497,18 +497,37 @@ app.get('/api/users/:username/pantry', async (req, res) => {
 });
 
 ///api/users/:username/pantry/:itemId this removes one pantry item
-app.delete('/api/users/:username/pantry/:itemId', (req, res) => {
+app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
   const { username, itemId } = req.params;
-  db.run(
-    `DELETE FROM pantry_items
-     WHERE id = ? AND user_id = (SELECT id FROM users WHERE username = ?)`,
-    [itemId, username],
-    function (err) {
-      if (err) return res.status(500).json({ error: err.message });
-      if (this.changes === 0) return res.status(404).json({ error: 'Item not found' });
-      res.json({ removed: Number(itemId) });
+  const parsedId = Number(itemId);
+
+  if (!Number.isInteger(parsedId) || parsedId <= 0) {
+    return res.status(400).json({ error: 'Invalid pantry item ID' });
+  }
+
+  try {
+    const userResult = await db.execute({
+      sql: 'SELECT id FROM users WHERE username = ?',
+      args: [username],
+    });
+    const user = userResult.rows[0];
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
-  );
+
+    const deleteResult = await db.execute({
+      sql: 'DELETE FROM pantry_items WHERE id = ? AND user_id = ?',
+      args: [parsedId, Number(user.id)],
+    });
+
+    if (Number(deleteResult.rowsAffected) === 0) {
+      return res.status(404).json({ error: 'Pantry item not found' });
+    }
+
+    return res.json({ deleted: true, id: parsedId });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 });
 
 // ==================== START SERVER ====================
