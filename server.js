@@ -530,10 +530,17 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
   }
 });
 
-// ==================== START SERVER ====================
 
-initializeDatabase(() => {
+module.exports = {
+  toDays,
+  getShelfLifeForStorage,
+};
+
+// ==================== START SERVER ====================
+if (require.main === module){
+  initializeDatabase(() => {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 });
+}
