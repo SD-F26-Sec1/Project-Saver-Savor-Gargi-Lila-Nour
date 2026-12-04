@@ -48,7 +48,7 @@ app.post("/api/register", async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql: `INSERT INTO users (username, email, password_hash, dietary_preferences) VALUES (?, ?, ?, '{}')`,
       args: [username, email, hashedPassword],
     });
@@ -79,7 +79,7 @@ app.post("/api/login", async (req, res) => {
   }
 
   try {
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql: `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`,
       args: [email],
     });
@@ -122,7 +122,7 @@ app.put("/api/users/:username/preferences", async (req, res) => {
   }
 
   try {
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql: `UPDATE users SET dietary_preferences = ? WHERE username = ?`,
       args: [JSON.stringify(preferences), username],
     });
@@ -145,7 +145,7 @@ app.get("/api/users/:username/preferences", async (req, res) => {
   const { username } = req.params;
 
   try {
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql: `SELECT username, dietary_preferences FROM users WHERE username = ?`,
       args: [username],
     });
@@ -186,7 +186,7 @@ app.get("/api/users/:username/favorites", async (req, res) => {
   const { username } = req.params;
   try {
     const result = await db.execute({
-      sql: 'SELECT favorites FROM users WHERE username = ?',
+      sql: "SELECT favorites FROM users WHERE username = ?",
       args: [username],
     });
     const row = result.rows[0];
@@ -209,7 +209,7 @@ app.post("/api/users/:username/favorites", async (req, res) => {
 
   try {
     const result = await db.execute({
-      sql: 'SELECT favorites FROM users WHERE username = ?',
+      sql: "SELECT favorites FROM users WHERE username = ?",
       args: [username],
     });
     const row = result.rows[0];
@@ -238,7 +238,7 @@ app.post("/api/users/:username/favorites", async (req, res) => {
     ];
 
     await db.execute({
-      sql: 'UPDATE users SET favorites = ? WHERE username = ?',
+      sql: "UPDATE users SET favorites = ? WHERE username = ?",
       args: [JSON.stringify(updated), username],
     });
 
@@ -253,7 +253,7 @@ app.delete("/api/users/:username/favorites/:recipeId", async (req, res) => {
 
   try {
     const result = await db.execute({
-      sql: 'SELECT favorites FROM users WHERE username = ?',
+      sql: "SELECT favorites FROM users WHERE username = ?",
       args: [username],
     });
     const row = result.rows[0];
@@ -265,7 +265,7 @@ app.delete("/api/users/:username/favorites/:recipeId", async (req, res) => {
     );
 
     await db.execute({
-      sql: 'UPDATE users SET favorites = ? WHERE username = ?',
+      sql: "UPDATE users SET favorites = ? WHERE username = ?",
       args: [JSON.stringify(updated), username],
     });
 
@@ -283,7 +283,7 @@ app.get("/api/products/search", async (req, res) => {
   const searchTerm = `%${query || ""}%`;
 
   try {
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql,
       args: [searchTerm, searchTerm],
     });
@@ -420,7 +420,7 @@ function getShelfLifeForStorage(productRow, storage) {
 
 // ==================== PANTRY ITEMS ====================
 
-app.post('/api/users/:username/pantry', async (req, res) => {
+app.post("/api/users/:username/pantry", async (req, res) => {
   const { username } = req.params;
   const { name, addedOn, storage = "fridge" } = req.body;
 
@@ -432,29 +432,25 @@ app.post('/api/users/:username/pantry', async (req, res) => {
   const dateAdded = addedOn || new Date().toISOString().slice(0, 10);
 
   try {
-    const userResult = await database.db.execute({
+    const userResult = await db.execute({
       sql: `SELECT id FROM users WHERE username = ?`,
       args: [username],
     });
-
     const user = userResult.rows[0];
     if (!user) return res.status(404).json({ error: "User not found" });
 
-    const prodResult = await database.db.execute({
+    const prodResult = await db.execute({
       sql: `SELECT id FROM products
             WHERE LOWER(TRIM(name)) LIKE LOWER(?) OR LOWER(keywords) LIKE LOWER(?)
             ORDER BY CASE WHEN LOWER(TRIM(name)) = LOWER(?) THEN 0 ELSE 1 END, id ASC
             LIMIT 1`,
       args: [`%${cleanName}%`, `%${cleanName}%`, cleanName],
     });
-
     const product = prodResult.rows[0];
     const productId = product ? Number(product.id) : null;
 
-    const insertResult = await database.db.execute({
-      sql: `INSERT INTO pantry_items
-            (user_id, product_id, name, storage, added_on)
-            VALUES (?, ?, ?, ?, ?)`,
+    const insertResult = await db.execute({
+      sql: `INSERT INTO pantry_items (user_id, product_id, name, storage, added_on) VALUES (?, ?, ?, ?, ?)`,
       args: [Number(user.id), productId, cleanName, storage, dateAdded],
     });
 
@@ -465,14 +461,12 @@ app.post('/api/users/:username/pantry', async (req, res) => {
       storage,
       addedOn: dateAdded,
     });
-
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-}
-)
+});
 
-app.get('/api/users/:username/pantry', async (req, res) => {
+app.get("/api/users/:username/pantry", async (req, res) => {
   const { username } = req.params;
 
   const sql = `
@@ -496,7 +490,7 @@ app.get('/api/users/:username/pantry', async (req, res) => {
   `;
 
   try {
-    const result = await database.db.execute({
+    const result = await db.execute({
       sql,
       args: [username],
     });
@@ -512,26 +506,25 @@ app.get('/api/users/:username/pantry', async (req, res) => {
       const shelfLife = getShelfLifeForStorage(row, row.storage);
 
       let daysElapsed = null;
-
       if (row.added_on) {
         const addedDate = new Date(`${row.added_on}T00:00:00Z`);
-
         if (!Number.isNaN(addedDate.getTime())) {
           daysElapsed = Math.max(
             0,
-            Math.floor(
-              (todayUtc - addedDate.getTime()) / (1000 * 60 * 60 * 24)
-            )
+            Math.floor((todayUtc - addedDate.getTime()) / (1000 * 60 * 60 * 24))
           );
         }
       }
 
-      let status = 'Unknown';
+      let status = "Unknown";
       if (daysElapsed !== null && shelfLife.maxDays !== null) {
         if (daysElapsed > shelfLife.maxDays) {
-          status = 'Past Typical Window';
-        } else if (shelfLife.minDays !== null && daysElapsed >= shelfLife.minDays) {
-          status = 'Use Soon';
+          status = "Past Typical Window";
+        } else if (
+          shelfLife.minDays !== null &&
+          daysElapsed >= shelfLife.minDays
+        ) {
+          status = "Use Soon";
         } else {
           status = "Fresh";
         }
@@ -554,18 +547,14 @@ app.get('/api/users/:username/pantry', async (req, res) => {
       username,
       count: items.length,
       items,
-    }
-    );
-
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
 });
-  
-
 
 ///api/users/:username/pantry/:itemId this removes one pantry item
-app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
+app.delete("/api/users/:username/pantry/:itemId", async (req, res) => {
   const { username, itemId } = req.params;
   const parsedId = Number(itemId);
 
@@ -575,18 +564,16 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
 
   try {
     const userResult = await db.execute({
-      sql: 'SELECT id FROM users WHERE username = ?',
+      sql: "SELECT id FROM users WHERE username = ?",
       args: [username],
     });
-
     const user = userResult.rows[0];
-
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
 
     const deleteResult = await db.execute({
-      sql: 'DELETE FROM pantry_items WHERE id = ? AND user_id = ?',
+      sql: "DELETE FROM pantry_items WHERE id = ? AND user_id = ?",
       args: [parsedId, Number(user.id)],
     });
 
@@ -595,15 +582,14 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
     }
 
     return res.json({ deleted: true, id: parsedId });
-
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
 });
 
-
-  // ==================== START SERVER ====================
-if (require.main == module) { //if from command line it is called, actual database will start
+// ==================== START SERVER ====================
+if (require.main == module) {
+  //if from command line it is called, actual database will intialize
   initializeDatabase(() => {
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
