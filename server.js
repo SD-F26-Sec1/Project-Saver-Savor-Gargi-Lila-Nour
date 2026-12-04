@@ -470,7 +470,7 @@ app.post('/api/users/:username/pantry', async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 }
-
+)
 
 app.get('/api/users/:username/pantry', async (req, res) => {
   const { username } = req.params;
@@ -554,12 +554,15 @@ app.get('/api/users/:username/pantry', async (req, res) => {
       username,
       count: items.length,
       items,
-    });
+    }
+    );
 
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-}
+});
+  
+
 
 ///api/users/:username/pantry/:itemId this removes one pantry item
 app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
@@ -597,6 +600,7 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 });
+
 
   // ==================== START SERVER ====================
 if (require.main == module) { //if from command line it is called, actual database will start
