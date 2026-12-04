@@ -4,7 +4,8 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
 const path = require('path');
-const { db, initializeDatabase } = require('./database/database');
+const database = require('./database/database');
+const { initializeDatabase } = database;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -46,7 +47,7 @@ app.post('/api/register', async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: `INSERT INTO users (username, email, password_hash, dietary_preferences) VALUES (?, ?, ?, '{}')`,
       args: [username, email, hashedPassword],
     });
@@ -73,7 +74,7 @@ app.post('/api/login', async (req, res) => {
   }
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`,
       args: [email],
     });
@@ -106,7 +107,7 @@ app.put('/api/users/:username/preferences', async (req, res) => {
   }
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: `UPDATE users SET dietary_preferences = ? WHERE username = ?`,
       args: [JSON.stringify(preferences), username],
     });
@@ -129,7 +130,7 @@ app.get('/api/users/:username/preferences', async (req, res) => {
   const { username } = req.params;
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: `SELECT username, dietary_preferences FROM users WHERE username = ?`,
       args: [username],
     });
@@ -169,7 +170,7 @@ function parseFavorites(raw) {
 app.get('/api/users/:username/favorites', async (req, res) => {
   const { username } = req.params;
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: 'SELECT favorites FROM users WHERE username = ?',
       args: [username],
     });
@@ -190,7 +191,7 @@ app.post('/api/users/:username/favorites', async (req, res) => {
   }
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: 'SELECT favorites FROM users WHERE username = ?',
       args: [username],
     });
@@ -219,7 +220,7 @@ app.post('/api/users/:username/favorites', async (req, res) => {
       },
     ];
 
-    await db.execute({
+    await database.db.execute({
       sql: 'UPDATE users SET favorites = ? WHERE username = ?',
       args: [JSON.stringify(updated), username],
     });
@@ -234,7 +235,7 @@ app.delete('/api/users/:username/favorites/:recipeId', async (req, res) => {
   const { username, recipeId } = req.params;
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql: 'SELECT favorites FROM users WHERE username = ?',
       args: [username],
     });
@@ -246,7 +247,7 @@ app.delete('/api/users/:username/favorites/:recipeId', async (req, res) => {
       (item) => String(item.id) !== String(recipeId)
     );
 
-    await db.execute({
+    await database.db.execute({
       sql: 'UPDATE users SET favorites = ? WHERE username = ?',
       args: [JSON.stringify(updated), username],
     });
@@ -265,7 +266,7 @@ app.get('/api/products/search', async (req, res) => {
   const searchTerm = `%${query || ''}%`;
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql,
       args: [searchTerm, searchTerm],
     });
@@ -370,8 +371,7 @@ function getShelfLifeForStorage(productRow, storage) {
 }
 
 // ==================== PANTRY ITEMS ====================
-
-app.post('/api/users/:username/pantry', async (req, res) => {
+async function addPantryItem(req, res) {
   const { username } = req.params;
   const { name, addedOn, storage = 'fridge' } = req.body;
 
@@ -383,25 +383,29 @@ app.post('/api/users/:username/pantry', async (req, res) => {
   const dateAdded = addedOn || new Date().toISOString().slice(0, 10);
 
   try {
-    const userResult = await db.execute({
+    const userResult = await database.db.execute({
       sql: `SELECT id FROM users WHERE username = ?`,
       args: [username],
     });
+
     const user = userResult.rows[0];
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    const prodResult = await db.execute({
+    const prodResult = await database.db.execute({
       sql: `SELECT id FROM products
             WHERE LOWER(TRIM(name)) LIKE LOWER(?) OR LOWER(keywords) LIKE LOWER(?)
             ORDER BY CASE WHEN LOWER(TRIM(name)) = LOWER(?) THEN 0 ELSE 1 END, id ASC
             LIMIT 1`,
       args: [`%${cleanName}%`, `%${cleanName}%`, cleanName],
     });
+
     const product = prodResult.rows[0];
     const productId = product ? Number(product.id) : null;
 
-    const insertResult = await db.execute({
-      sql: `INSERT INTO pantry_items (user_id, product_id, name, storage, added_on) VALUES (?, ?, ?, ?, ?)`,
+    const insertResult = await database.db.execute({
+      sql: `INSERT INTO pantry_items
+            (user_id, product_id, name, storage, added_on)
+            VALUES (?, ?, ?, ?, ?)`,
       args: [Number(user.id), productId, cleanName, storage, dateAdded],
     });
 
@@ -412,12 +416,14 @@ app.post('/api/users/:username/pantry', async (req, res) => {
       storage,
       addedOn: dateAdded,
     });
+
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-});
+}
 
-app.get('/api/users/:username/pantry', async (req, res) => {
+
+async function getPantryItems(req, res) {
   const { username } = req.params;
 
   const sql = `
@@ -441,33 +447,45 @@ app.get('/api/users/:username/pantry', async (req, res) => {
   `;
 
   try {
-    const result = await db.execute({
+    const result = await database.db.execute({
       sql,
       args: [username],
     });
 
     const now = new Date();
-    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const todayUtc = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate()
+    );
 
     const items = result.rows.map((row) => {
       const shelfLife = getShelfLifeForStorage(row, row.storage);
 
       let daysElapsed = null;
+
       if (row.added_on) {
         const addedDate = new Date(`${row.added_on}T00:00:00Z`);
+
         if (!Number.isNaN(addedDate.getTime())) {
           daysElapsed = Math.max(
             0,
-            Math.floor((todayUtc - addedDate.getTime()) / (1000 * 60 * 60 * 24))
+            Math.floor(
+              (todayUtc - addedDate.getTime()) / (1000 * 60 * 60 * 24)
+            )
           );
         }
       }
 
       let status = 'Unknown';
+
       if (daysElapsed !== null && shelfLife.maxDays !== null) {
         if (daysElapsed > shelfLife.maxDays) {
           status = 'Past Typical Window';
-        } else if (shelfLife.minDays !== null && daysElapsed >= shelfLife.minDays) {
+        } else if (
+          shelfLife.minDays !== null &&
+          daysElapsed >= shelfLife.minDays
+        ) {
           status = 'Use Soon';
         } else {
           status = 'Fresh';
@@ -492,13 +510,15 @@ app.get('/api/users/:username/pantry', async (req, res) => {
       count: items.length,
       items,
     });
+
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-});
+}
 
 ///api/users/:username/pantry/:itemId this removes one pantry item
-app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
+
+async function deletePantryItem(req, res) {
   const { username, itemId } = req.params;
   const parsedId = Number(itemId);
 
@@ -507,16 +527,18 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
   }
 
   try {
-    const userResult = await db.execute({
+    const userResult = await database.db.execute({
       sql: 'SELECT id FROM users WHERE username = ?',
       args: [username],
     });
+
     const user = userResult.rows[0];
+
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const deleteResult = await db.execute({
+    const deleteResult = await database.db.execute({
       sql: 'DELETE FROM pantry_items WHERE id = ? AND user_id = ?',
       args: [parsedId, Number(user.id)],
     });
@@ -526,11 +548,27 @@ app.delete('/api/users/:username/pantry/:itemId', async (req, res) => {
     }
 
     return res.json({ deleted: true, id: parsedId });
+
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
-});
+}
 
+app.post('/api/users/:username/pantry', addPantryItem);
+
+app.get('/api/users/:username/pantry', getPantryItems);
+
+app.delete('/api/users/:username/pantry/:itemId', deletePantryItem);
+
+
+// ==================== ADDITIONS FOR UNIT TESTS ====================
+
+module.exports = {
+  toDays, getShelfLifeForStorage,
+  deletePantryItem, addPantryItem, getPantryItems,
+};
+
+<<<<<<< HEAD
   // ==================== START SERVER ====================
 if (require.main == module) { //if from command line it is called, actual database will start
   initializeDatabase(() => {
@@ -542,3 +580,13 @@ if (require.main == module) { //if from command line it is called, actual databa
 
 //only for the register and login tests, harmless in the background 
 module.exports = app;
+=======
+// ==================== START SERVER ====================
+if (require.main === module){
+  initializeDatabase(() => {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+});
+}
+>>>>>>> f2785bb46df444f4c1820f7cf3a11fa1424018e3

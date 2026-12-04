@@ -3,7 +3,7 @@ const csv = require('csv-parser');
 const path = require('path');
 const { createClient } = require('@libsql/client');
 
-const db = createClient({
+let db = createClient({
   url: process.env.TURSO_DATABASE_URL,
   authToken: process.env.TURSO_AUTH_TOKEN,
 });
@@ -181,4 +181,16 @@ async function checkAndImportCSV() {
   console.log(`Products CSV import complete! (${statements.length} rows inserted)`);
 }
 
-module.exports = { db, initializeDatabase };
+// ==================== ADDITIONS FOR UNIT TESTS ====================
+
+function setDb(mockDb) {
+  db = mockDb;
+}
+
+module.exports = {
+  get db() {
+    return db;
+  },
+  initializeDatabase,
+  setDb,
+};
