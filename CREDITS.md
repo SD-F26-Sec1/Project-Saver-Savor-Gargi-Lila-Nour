@@ -17,7 +17,7 @@ Icons used for the pantry signal cues are from [Flaticon](https://www.flaticon.c
 
 ### Navigation icons
 
-Navigation icons are from [Noun Project](https://thenounproject.com), [Vecteezy](https://www.vecteezy.com), and [iStock](https://www.istockphoto.com).
+Navigation icons are from [Noun Project](https://thenounproject.com), [Vecteezy](https://www.vecteezy.com), and [Flaticon](https://www.flaticon.com).(https://www.istockphoto.com).
 
 #### [CREATOR]
 
@@ -35,6 +35,6 @@ Navigation icons are from [Noun Project](https://thenounproject.com), [Vecteezy]
 
 - Pantry Icon: <a href="https://www.vecteezy.com/vector-art/26155800-cupboard-icon-interior-line-style-free">cupboard-icon-interior-line-style-free Vectors by Vecteezy</a>Cupboard icon created by [Tarully R. Hutagalung - Vecteezy</a>
 
-#### grafikazpazurem
+#### Sumber Rejeki
 
-- Favorites Icon: <a href="https://www.istockphoto.com/vector/a-heart-icon-symbolising-loyalty-gm1186072470-334499255" title="heart icon">A heart icon symbolising loyalty by grafikazpazurem - iStock</a>
+- Favorites Icon: <a href="https://www.flaticon.com/free-icons/favourite" title="favourite icons">Favourite icons created by SumberRejeki - Flaticon</a>
