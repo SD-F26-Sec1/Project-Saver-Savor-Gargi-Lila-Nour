@@ -21,19 +21,19 @@ Navigation icons are from [Noun Project](https://thenounproject.com), [Vecteezy]
 
 #### [CREATOR]
 
-- Home Icon: <a href="https://thenounproject.com/icon/small-house-4634439/" title="home icon">"[ICON TITLE]" by [CREATOR] from Noun Project (CC BY 3.0)</a>
+- Home Icon: <a href="https://thenounproject.com/icon/small-house-4634439/" title="home icon"> by [CREATOR] from Noun Project (CC BY 3.0)</a>
 
 #### [CREATOR]
 
-- Dashboard Icon: <a href="https://thenounproject.com/icon/4411488/" title="dashboard icon">"[ICON TITLE]" by [CREATOR] from Noun Project (CC BY 3.0)</a>
+- Dashboard Icon: <a href="https://thenounproject.com/icon/4411488/" title="dashboard icon"> by [CREATOR] from Noun Project (CC BY 3.0)</a>
 
 #### [CREATOR]
 
-- Search Icon: <a href="https://thenounproject.com/icon/123844/" title="search icon">"[ICON TITLE]" by [CREATOR] from Noun Project (CC BY 3.0)</a>
+- Search Icon: <a href="https://thenounproject.com/icon/123844/" title="search icon"> by [CREATOR] from Noun Project (CC BY 3.0)</a>
 
 #### Tarully R. Hutagalung
 
-- Pantry Icon: <a href="https://www.vecteezy.com/vector-art/26155800-cupboard-icon-interior-line-style-free">cupboard-icon-interior-line-style-free Vectors by Vecteezy</a>Cupboard icon created by [Tarully R. Hutagalung - Vecteezy</a>
+- Pantry Icon: <a href="https://www.vecteezy.com/vector-art/26155800-cupboard-icon-interior-line-style-free">cupboard-icon-interior-line-style-free Vectors by Vecteezy</a>Cupboard icon created by [Tarully R. Hutagalung] - Vecteezy</a>
 
 #### Sumber Rejeki
 
