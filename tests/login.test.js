@@ -1,20 +1,19 @@
 //assert JWT (json webtoken) is returned for valid credentials, and null for invalid users
 //incorrect password --> assert login is rejected
 
-const test = require("node:test"); //function to define tests
-const assert = require("node:assert"); //function for assertions
 const request = require("supertest"); //supertest packaged loaded
 const bcrypt = require("bcrypt"); //functions of bcrypt imported
 
 const mockExecute = jest.fn(); //mimic db execute function
 
-jest.mock("@libsql.client", () => ({
-  //libsql is a packing for talking to database
-  createClient: () => ({ execute: mockExecute }),
-}));
-jest.mock("bcrypt");
-
-const app = require("./server");
+jest.mock("../database/database", () => ({
+    db: { execute: (...args) => mockExecute(...args) },
+    initializeDatabase: jest.fn(),
+  }));
+  
+  jest.mock("bcrypt");
+  
+  const app = require("../server");
 
 /* const result = await db.execute({
       sql: `SELECT id, username, email, password_hash FROM users WHERE LOWER(email) = ?`,
@@ -35,7 +34,7 @@ describe("POST /api/login", () => {
       .send({ password: "helloworld423" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Email and password are required." });
+    expect(res.body).toEqual({ error: "Username, email, and password are required." });
     expect(mockExecute).not.toHaveBeenCalled(); //not called bc email isnt there
   });
 
@@ -45,7 +44,7 @@ describe("POST /api/login", () => {
       .send({ email: "423@gmail.com" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Email and password are required." });
+    expect(res.body).toEqual({ error: "Username, email, and password are required." });
     expect(bcrypt.compare).not.toHaveBeenCalled(); //not called bc email isnt there
   });
 
@@ -86,7 +85,7 @@ describe("POST /api/login", () => {
       username: "plswork",
       email: "hello@gmail.com",
     });
-    expect(bcrypt.compare).toHaveBeenCalled("passwordHAShed", Hashword);
+    expect(bcrypt.compare).toHaveBeenCalled("passwordHAShed", 'Hashword');
   });
 
   test("Email is correct, but Password is incorrect", async () => {

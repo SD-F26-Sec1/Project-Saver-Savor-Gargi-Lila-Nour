@@ -3,20 +3,19 @@
 //null or undefined fields will trigger validation error
 //only able to register using alphanumeric
 
-const test = require("node:test"); //function to define tests
-const assert = require("node:assert"); //function for assertions
 const request = require("supertest"); //supertest packaged loaded
 const bcrypt = require("bcrypt"); //functions of bcrypt imported
 
 const mockExecute = jest.fn(); //mimic db execute function
 
-jest.mock("@libsql.client", () => ({
-  //libsql is a packing for talking to database
-  createClient: () => ({ execute: mockExecute }),
+jest.mock("../database/database", () => ({
+  db: { execute: (...args) => mockExecute(...args) },
+  initializeDatabase: jest.fn(),
 }));
+
 jest.mock("bcrypt");
 
-const app = require("./server");
+const app = require("../server");
 
 describe("POST /api/register", () => {
   //register end point
@@ -80,9 +79,9 @@ describe("POST /api/register", () => {
     expect(bcrypt.hash).toHaveBeenCalledWith("okiedokie", 10); //check that it was hashed
 
     //check DBhas hashed pw
-    const { idRow } = mockExecute.mock.calls[0][0];
-    expect(idRow).toEqual(["hoooray", "hury@gmail.com", "HASHEDPW"]);
-    expect(idRow).not.toContain("okiedokie");
+    const { args } = mockExecute.mock.calls[0][0];
+    expect(args).toEqual(["hoooray", "hury@gmail.com", "HASHEDPW"]);
+    expect(args).not.toContain("okiedokie");
   });
 
   test("returns a 201, user successfully register", async () => {
@@ -100,7 +99,7 @@ describe("POST /api/register", () => {
     expect(res.status).toBe(201);
     expect(res.body).toEqual({
       message: "User registered successfully!",
-      user: { username: "hoooray", email: "hury@gmail.com" },
+      user: { id: 123, username: "hoooray", email: "hury@gmail.com" },
     });
   });
 });
