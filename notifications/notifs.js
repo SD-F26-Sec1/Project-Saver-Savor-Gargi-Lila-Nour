@@ -35,16 +35,27 @@ async function getPantry(username) {
   return data.items || [];
 }
 
+//this keeps only pantry items marked use soon
+function getSpoilingItems(items) {
+  return items.filter((item) => item.status === 'Use Soon');
+}
+
+//this builds the email text for one user
+function buildEmailText(username, items) {
+  const list = items.map((item) => `- ${item.name} (added ${item.addedOn})`).join('\n');
+  return `Hello ${username},\n\nThe following items in your pantry are spoiling soon:\n\n${list}\n\nPlease try to use them before they go bad!\n\nBest regards,\nsavor&saver`;
+}
+
 async function main() {
   const users = await getUsers();
   for (const user of users) {
     const items = await getPantry(user.username);
-    const spoiling = items.filter((item) => item.status === 'Use Soon');
+    const spoiling = getSpoilingItems(items);
     if (spoiling.length === 0) 
         continue; // skip if no items are spoiling
   
     
-    const list = spoiling.map((item) => `- ${item.name} (added ${item.addedOn})`).join('\n');
+    const list = buildEmailText(user.username, spoiling);
     
     await transporter.sendMail({
         from: `"savor&saver" <${process.env.EMAIL_USER}>`,
@@ -56,12 +67,17 @@ async function main() {
   }
 }
 
-if (process.argv.includes('--now')) {
+//this only runs the script when started with node, not when tests import it
+if (require.main === module) {
+  if (process.argv.includes('--now')) {
     main().catch(console.error);
-} else {
+  } else {
     cron.schedule('0 9 * * *', () => {
-        console.log('spoiling notification job running at 9 AM');
-        main().catch(console.error);
+      console.log('spoiling notification job running at 9 AM');
+      main().catch(console.error);
     });
-    console.log('Daily spoiling notification service starting');
+    console.log('spoil reminders scheduled for 9am daily');
+  }
 }
+
+module.exports = { getSpoilingItems, buildEmailText };
