@@ -14,7 +14,7 @@ This project requires various resources in different areas. Software development
 1. Ensure `foodkeeper_products.csv` is in the root directory.
 2. Install dependencies:
    ```bash
-   npm install express sqlite3 csv-parser bcrypt cors
+   npm install express csv-parser bcrypt cors @libsql/client dotenv
    ```
 
 3. Create a `.env` file in the project root (copy `.env.example`):
@@ -27,7 +27,14 @@ This project requires various resources in different areas. Software development
 4. Create `frontend/savor4saver/.env.local`:
    ```
    NEXT_PUBLIC_API_URL=http://localhost:4000
+   NEXT_PUBLIC_DB_API_URL=http://localhost:4000
    NEXT_PUBLIC_SPOONACULAR_KEY=spoonacular-api-key
+   ```
+
+5. Create `.env.local` in project root:
+   ```
+   TURSO_DATABASE_URL=libsql://your-database-name.turso.io
+   TURSO_AUTH_TOKEN=your_turso_auth_token
    ```
    
 **Running the Application: Open 2 terminal tabs
